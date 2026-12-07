@@ -1,0 +1,1 @@
+{ "name": "demo-shop-web", "private": true, "type": "module", "scripts": { "dev": "vite", "test": "vitest run" }, "dependencies": { "react": "18.3.1" } }

@@ -1,0 +1,7 @@
+node_modules/
+*.jsonl
+*.log
+*.inkwatch-backup-*
+*.agent-watch-backup-*
+.DS_Store
+/test-output/

@@ -1,0 +1,4 @@
+# Job queue between the API and the worker
+queues:
+  - name: receipt.send
+    retries: 5

@@ -1,0 +1,2252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__AW_NAME__</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f7dc55' stroke='%2324222c' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2.5 12.3c2.6-4.6 6-6.8 9.6-6.7 3.7.1 6.9 2.4 9.4 6.5-2.4 4.2-5.8 6.4-9.5 6.4-3.7 0-7-2.1-9.5-6.2z'/%3E%3Ccircle cx='12' cy='12.1' r='2.9' fill='%2324222c'/%3E%3C/svg%3E">
+<style>
+/* Bundled fonts (OFL, see public/fonts/OFL-*.txt). Nothing is downloaded from the internet. */
+@font-face { font-family: "Patrick Hand"; src: url(fonts/PatrickHand-latin.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url(fonts/Nunito-latin.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; }
+
+/* ---------- tokens: ink on cream paper ---------- */
+:root {
+  --ink: #24222c;
+  --bg: #f4eedb; --surface: #fcf8ea; --surface-2: #f1ead6;
+  --text: #24222c; --muted: #5e5a69; --faint: #9c97a6;
+  --p-yellow: #f7dc55; --p-pink: #f4adc4; --p-blue: #a5cbf0; --p-green: #9bd486; --p-purple: #cbb6ec; --p-orange: #f6b25e;
+  --ok: #2f7d32; --danger: #c4352b; --warn: #9a6a00;
+  --add-bg: color-mix(in srgb, #9bd486 34%, #fcf8ea); --add-ink: #24572a;
+  --del-bg: color-mix(in srgb, #f4adc4 40%, #fcf8ea); --del-ink: #8c2430;
+  --shadow: 4px 5px 0 var(--ink); --shadow-sm: 2px 3px 0 var(--ink); --shadow-ink: var(--ink);
+  --radius: 18px 14px 20px 15px / 15px 19px 14px 18px; --radius-sm: 12px;
+  --rule: color-mix(in srgb, #6f9cc4 30%, transparent);
+  --hand: "Patrick Hand", "Comic Sans MS", "Chalkboard SE", cursive;
+  --sans: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+/* night: dark paper, cream ink, markers like soft washes */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #e6e1d3; --bg: #1c1e24; --surface: #272a32; --surface-2: #31353f;
+    --text: #f2efe7; --muted: #b9b4a6; --faint: #7f7a6e;
+    --p-yellow: #5e5733; --p-pink: #6a4350; --p-blue: #35505f; --p-green: #3d5542; --p-purple: #4e4664; --p-orange: #64503a;
+    --ok: #a8d49a; --danger: #f09090; --warn: #e9cd72;
+    --add-bg: #2c3d2f; --add-ink: #b9e3ab; --del-bg: #45282f; --del-ink: #f4b0b7;
+    --shadow: 3px 4px 0 color-mix(in srgb, var(--ink) 30%, transparent); --shadow-sm: 2px 2px 0 color-mix(in srgb, var(--ink) 30%, transparent);
+    --shadow-ink: color-mix(in srgb, var(--ink) 30%, transparent);
+    --rule: color-mix(in srgb, var(--ink) 7%, transparent);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #e6e1d3; --bg: #1c1e24; --surface: #272a32; --surface-2: #31353f;
+  --text: #f2efe7; --muted: #b9b4a6; --faint: #7f7a6e;
+  --p-yellow: #5e5733; --p-pink: #6a4350; --p-blue: #35505f; --p-green: #3d5542; --p-purple: #4e4664; --p-orange: #64503a;
+  --ok: #a8d49a; --danger: #f09090; --warn: #e9cd72;
+  --add-bg: #2c3d2f; --add-ink: #b9e3ab; --del-bg: #45282f; --del-ink: #f4b0b7;
+  --shadow: 3px 4px 0 color-mix(in srgb, var(--ink) 30%, transparent); --shadow-sm: 2px 2px 0 color-mix(in srgb, var(--ink) 30%, transparent);
+  --shadow-ink: color-mix(in srgb, var(--ink) 30%, transparent);
+  --rule: color-mix(in srgb, var(--ink) 7%, transparent);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-synthesis-weight: none; }
+html, body { margin: 0; }
+body {
+  background-color: var(--bg); color: var(--text); font: 15.5px/1.5 var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+  min-height: 100vh;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .4  0 0 0 0 .35  0 0 0 0 .28  0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+  background-size: 220px 220px, auto;
+}
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+b, strong { font-weight: 800; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+.ico { width: 1.15em; height: 1.15em; flex: 0 0 auto; display: inline-block; vertical-align: -.22em; }
+
+.app { max-width: 1680px; margin: 0 auto; padding: 22px 26px 40px; }
+
+/* ---------- header ---------- */
+header.top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+.brand h1 { font: 400 40px/1 var(--hand); margin: 0; letter-spacing: .3px; }
+.brand h1 em { font-style: normal; background: linear-gradient(transparent 55%, var(--p-yellow) 55%, var(--p-yellow) 92%, transparent 92%); padding: 0 4px; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.controls { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.field { display: flex; align-items: center; gap: 8px; }
+.field label { font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+select {
+  appearance: none; -webkit-appearance: none; background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-sm);
+  padding: 7px 36px 7px 12px; min-width: 260px; max-width: 360px; font-weight: 700; box-shadow: var(--shadow-sm); cursor: pointer;
+  overflow: hidden; /* WebKit: a long empty-option label overflowed and caused horizontal scroll on phones */
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 19px) 52%, calc(100% - 13px) 52%; background-size: 6px 6px; background-repeat: no-repeat;
+}
+select:focus-visible, .chip:focus-visible, .btn:focus-visible, .file:focus-visible { outline: 3px solid color-mix(in srgb, var(--p-yellow) 80%, var(--ink)); outline-offset: 2px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--ink); background: var(--surface); border-radius: 999px;
+  padding: 5px 13px; font-weight: 700; font-size: 13.5px; white-space: nowrap; transition: background .15s, transform .08s;
+}
+.chip:hover { background: color-mix(in srgb, var(--p-yellow) 55%, var(--surface)); }
+.chip[aria-pressed="true"] { background: var(--p-yellow); box-shadow: var(--shadow-sm); }
+.chip:active { transform: translate(1px, 1px); }
+.btn { border: 2px solid var(--ink); background: var(--surface); border-radius: var(--radius-sm); width: 38px; height: 38px; display: grid; place-items: center; box-shadow: var(--shadow-sm); padding: 0; }
+.btn:hover { background: var(--p-yellow); }
+.btn .ico { width: 19px; height: 19px; }
+.conn { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.conn i { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); border: 1.5px solid var(--ink); }
+.conn.on i { background: #5fbf5a; }
+.conn.off i { background: var(--danger); }
+select.lang { min-width: 0; max-width: 190px; padding: 6px 30px 6px 10px; font-size: 13px; }
+
+/* ---------- cards ---------- */
+.card { background: var(--surface); border: 2.5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding: 12px 16px 10px; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+.card-head h2 { font: 400 26px/1 var(--hand); margin: 0; white-space: nowrap; }
+.card-head .count { color: var(--muted); font-size: 13px; font-weight: 700; }
+.card-head .spacer { flex: 1; }
+.eyebrow { font-weight: 800; font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+
+/* ---------- Now ---------- */
+.now { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); margin-bottom: 22px; overflow: hidden; }
+.now > section { padding: 16px 20px 18px; min-width: 0; }
+.now > section + section { border-left: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+.now-title { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.now-title h2 { font: 400 34px/1 var(--hand); margin: 0; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; padding: 3px 11px 3px 9px; border-radius: 999px; border: 2px solid var(--ink); background: var(--surface-2); }
+.status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); border: 1.5px solid var(--ink); position: relative; }
+.status.working { background: var(--p-green); }
+.status.working .dot { background: #3fae45; }
+.status.working .dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid #3fae45; animation: pulse 1.4s ease-out infinite; }
+.status.waiting { background: var(--p-orange); }
+.status.waiting .dot { background: #e48a19; animation: blink 1s steps(2) infinite; }
+.status.done { background: var(--p-blue); }
+.status.done .dot { background: #3d7fc4; }
+@keyframes pulse { from { transform: scale(.5); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes blink { 50% { opacity: .35; } }
+.mode { white-space: nowrap; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 8px; background: var(--p-purple); }
+.prompt-quote { margin: 0; font-size: 15.5px; line-height: 1.5; padding: 10px 14px; background: var(--surface-2); border-radius: 12px 10px 14px 9px; border-left: 4px solid var(--ink); max-height: 132px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty { color: var(--faint); font-style: italic; }
+
+.current-task { font: 400 24px/1.2 var(--hand); margin: 0 0 10px; overflow-wrap: anywhere; }
+.current-task mark { background: linear-gradient(104deg, transparent .4em, var(--p-yellow) .5em, var(--p-yellow) calc(100% - .5em), transparent calc(100% - .4em)); color: inherit; padding: 0 .55em; margin: 0 -.4em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.progress { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.bar { flex: 1; height: 11px; border: 2px solid var(--ink); border-radius: 99px; background: var(--surface); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--p-green); border-right: 2px solid var(--ink); background-image: repeating-linear-gradient(-45deg, transparent 0 4px, rgba(255,255,255,.35) 4px 6px); transition: width .4s; }
+.todos { list-style: none; margin: 0; padding: 0; max-height: 148px; overflow: auto; }
+.todos li { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; font-size: 14px; line-height: 1.35; }
+.todos li .box { width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 5px; flex: 0 0 auto; margin-top: 1px; display: grid; place-items: center; background: var(--surface); }
+.todos li.completed { color: var(--muted); }
+.todos li.completed span { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.todos li.completed .box { background: var(--p-green); }
+.todos li.completed .box .ico { width: 12px; height: 12px; }
+.todos li.in_progress { font-weight: 800; }
+.todos li.in_progress .box { background: var(--p-yellow); }
+.todos li.in_progress .box::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); animation: blink 1.2s steps(2) infinite; }
+
+.last-action { display: flex; gap: 12px; align-items: flex-start; }
+.last-action .what { min-width: 0; }
+.last-action .verb { font: 400 23px/1.1 var(--hand); }
+.last-action .target { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.last-action .desc { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
+.ago { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-weight: 800; font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--ink); background: var(--surface); }
+.ago.fresh { background: var(--p-yellow); }
+
+/* icon on a pastel tile */
+.tile { width: 34px; height: 34px; border-radius: 10px 9px 11px 8px; border: 2px solid var(--ink); display: grid; place-items: center; flex: 0 0 auto; background: var(--surface-2); color: var(--ink); }
+.tile .ico { width: 19px; height: 19px; }
+.tile.lg { width: 46px; height: 46px; border-radius: 14px 12px 15px 11px; box-shadow: var(--shadow-sm); }
+.tile.lg .ico { width: 25px; height: 25px; }
+.k-read { background: var(--p-blue); } .k-edit { background: var(--p-yellow); } .k-create { background: var(--p-green); }
+.k-bash { background: var(--p-purple); } .k-search { background: var(--p-blue); } .k-web { background: var(--p-orange); }
+.k-agent { background: var(--p-pink); } .k-task { background: var(--p-green); } .k-prompt { background: var(--p-yellow); }
+.k-stop { background: var(--surface-2); } .k-notice { background: var(--p-orange); } .k-session { background: var(--surface-2); } .k-other { background: var(--surface-2); }
+
+/* ---------- main grid ---------- */
+.main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; align-items: start; }
+.main.with-diff { grid-template-columns: 280px minmax(380px, 1fr) minmax(420px, 1.05fr); }
+.panel { display: flex; flex-direction: column; max-height: calc(100vh - 60px); position: sticky; top: 16px; min-width: 0; }
+.panel .body { overflow: auto; flex: 1; min-height: 120px; }
+@media (max-width: 1180px) {
+  .now { grid-template-columns: 1fr 1fr; }
+  .now > section:first-child { grid-column: 1 / -1; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+  .now > section:nth-child(2) { border-left: 0; }
+  .main.with-diff { grid-template-columns: 260px minmax(0, 1fr); }
+  .main.with-diff #diffPanel { grid-column: 1 / -1; position: static; max-height: none; }
+}
+@media (max-width: 760px) {
+  .app { padding: 16px; }
+  .now, .main, .main.with-diff { grid-template-columns: 1fr; }
+  .now > section + section { border-left: 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+  .panel { position: static; max-height: none; }
+  select { min-width: 0; max-width: 100%; }
+  .controls { margin-left: 0; width: 100%; }
+  .controls .field { flex: 1 1 100%; min-width: 0; }
+  .controls .field select { flex: 1 1 auto; width: 100%; text-overflow: ellipsis; }
+}
+
+/* ---------- files ---------- */
+.tree { list-style: none; margin: 0; padding: 8px 8px 12px; }
+.tree ul { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px dotted color-mix(in srgb, var(--ink) 25%, transparent); margin-left: 9px; }
+.dir { display: flex; align-items: center; gap: 6px; padding: 4px 6px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.dir .ico { width: 16px; height: 16px; }
+.file { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; border: 2px solid transparent; background: none; padding: 4px 6px; border-radius: 10px; flex-wrap: wrap; }
+.file:hover { background: color-mix(in srgb, var(--p-yellow) 35%, transparent); }
+.file.sel { background: var(--p-yellow); border-color: var(--ink); box-shadow: var(--shadow-sm); }
+.file .name { font-family: var(--mono); font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; min-width: 0; flex: 1 1 auto; }
+.file.outside { cursor: default; opacity: .8; }
+.file.outside:hover { background: none; }
+.badges { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.badge { font-size: 11.5px; font-weight: 800; padding: 0 7px; border-radius: 7px; border: 1.5px solid var(--ink); line-height: 1.5; white-space: nowrap; }
+.b-created { background: var(--p-green); } .b-edited { background: var(--p-yellow); } .b-read { background: var(--p-blue); }
+.b-fail { background: var(--p-pink); color: var(--text); } .b-run { background: var(--p-orange); } .b-sub { background: var(--p-pink); } .b-bg { background: var(--p-purple); }
+.badge small { font-weight: 700; opacity: .75; }
+.legend { padding: 8px 14px 12px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); color: var(--muted); font-size: 12px; align-items: center; }
+
+/* ---------- timeline ---------- */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.timeline { list-style: none; margin: 0; padding: 6px 0 10px; }
+.row { display: grid; grid-template-columns: 62px 34px minmax(0, 1fr); gap: 12px; padding: 9px 16px; align-items: start; border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.row:last-child { border-bottom: 0; }
+.row .time { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 8px; }
+.row .main-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+.row .verb { font-weight: 800; }
+.row .tgt { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; min-width: 0; }
+.row .tgt-text { overflow-wrap: anywhere; min-width: 0; }
+.row .desc.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.row .desc { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.row pre.cmd { margin: 6px 0 0; padding: 7px 10px; background: var(--surface-2); border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 9px; font: 12.5px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9.5em; overflow: auto; }
+.row .err { margin-top: 6px; font: 12px/1.45 var(--mono); color: var(--danger); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 6em; overflow: auto; }
+.row .meta { color: var(--faint); font-size: 12px; font-weight: 700; }
+.row.fail { background: color-mix(in srgb, var(--p-pink) 32%, transparent); box-shadow: inset 4px 0 0 var(--danger); }
+.row.fail .verb { color: var(--danger); }
+.row.fail .tile { border-color: var(--danger); }
+.row.running .tile { animation: wobble 1.2s ease-in-out infinite; }
+@keyframes wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.row.kind-prompt { background: color-mix(in srgb, var(--p-yellow) 30%, transparent); }
+.row.kind-prompt .ptext { font: 400 19px/1.3 var(--hand); white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 2px; max-height: 8em; overflow: auto; }
+.row.kind-stop .verb, .row.kind-session .verb { color: var(--muted); }
+.row.kind-stop .desc { font-style: italic; }
+.row.clickable { cursor: pointer; }
+.row.clickable:hover .tgt { text-decoration: underline; text-decoration-style: wavy; text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent); }
+.more { display: block; margin: 8px auto 14px; }
+.placeholder { padding: 26px 18px; text-align: center; color: var(--muted); }
+.placeholder h3 { font: 400 26px/1.1 var(--hand); color: var(--text); margin: 0 0 6px; }
+.placeholder code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+
+/* ---------- diff ---------- */
+.diff-head .fname { font-family: var(--mono); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+.diff-stats { font-family: var(--mono); font-size: 12.5px; font-weight: 700; }
+.diff-stats .a { color: var(--ok); } .diff-stats .d { color: var(--danger); }
+.diff { font: 12.5px/1.55 var(--mono); padding: 6px 0 12px; min-width: max-content; }
+.diff .ln { display: grid; grid-template-columns: 44px 44px 18px auto; white-space: pre; }
+.diff .ln .n { color: var(--faint); text-align: right; padding-right: 8px; user-select: none; }
+.diff .ln .s { user-select: none; text-align: center; font-weight: 800; }
+.diff .ln .c { padding-right: 16px; }
+.diff .add { background: var(--add-bg); color: var(--add-ink); }
+.diff .del { background: var(--del-bg); color: var(--del-ink); }
+.diff .hunk { background: color-mix(in srgb, var(--p-blue) 45%, transparent); color: var(--muted); padding: 3px 16px; margin: 6px 0 2px; font-weight: 700; border-top: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent); border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent); }
+.diff .meta { color: var(--faint); padding: 0 16px; }
+.diff-msg { padding: 22px 18px; color: var(--muted); text-align: center; }
+/* ---------- file content ---------- */
+#diffBody { position: relative; }
+.vtabs { display: inline-flex; gap: 6px; }
+.vtabs[hidden] { display: none; }
+.vtabs .chip { padding: 3px 10px; font-size: 12.5px; }
+.file-meta { font-size: 12.5px; color: var(--muted); padding: 8px 16px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.file-meta .badge { font-size: 11.5px; }
+.src { font: 12.5px/1.55 var(--mono); padding: 6px 0 12px; min-width: max-content; }
+.src .sl { display: grid; grid-template-columns: 52px auto; white-space: pre; }
+.src .sl .n { color: var(--faint); text-align: right; padding-right: 12px; user-select: none; }
+.src .sl .c { padding-right: 16px; }
+.src .sl.hl { background: color-mix(in srgb, var(--p-yellow) 70%, transparent); }
+.src .sl.hl .n { color: var(--ink); font-weight: 800; }
+.md { padding: 6px 20px 18px; line-height: 1.6; overflow-wrap: anywhere; }
+.md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { font-family: var(--hand); font-weight: 400; line-height: 1.15; margin: 16px 0 6px; }
+.md h1 { font-size: 30px; } .md h2 { font-size: 25px; } .md h3 { font-size: 21px; } .md h4, .md h5, .md h6 { font-size: 18px; }
+.md p { margin: 8px 0; } .md ul, .md ol { margin: 6px 0; padding-left: 22px; }
+.md code { font: 12.5px var(--mono); background: var(--surface-2); padding: 1px 5px; border-radius: 6px; }
+.md pre { font: 12.5px/1.5 var(--mono); background: var(--surface-2); padding: 10px 12px; border-radius: 10px; overflow: auto; }
+.md pre code { background: none; padding: 0; }
+.md blockquote { margin: 8px 0; padding: 2px 12px; border-left: 3px solid color-mix(in srgb, var(--ink) 30%, transparent); color: var(--muted); }
+.md hr { border: 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); margin: 14px 0; }
+
+/* ---------- tabs ---------- */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; border: 2px solid var(--ink); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.tabs button { border: 0; background: none; padding: 5px 14px; border-radius: 10px; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.tabs button[aria-selected="true"] { background: var(--p-yellow); box-shadow: inset 0 0 0 2px var(--ink); }
+.tabs button:hover:not([aria-selected="true"]) { background: var(--surface-2); }
+
+/* ---------- skills in live view ---------- */
+.b-skill { background: var(--p-purple); }
+.b-suggest { background: transparent; border-style: dashed; color: var(--muted); font-weight: 700; }
+.k-skill { background: var(--p-purple); }
+.skill-now { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--ink); background: var(--p-purple); }
+.skill-now .ico { width: 15px; height: 15px; }
+.todos li .tchips { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-left: 4px; vertical-align: 1px; }
+.todos li .tchips .badge { font-size: 10.5px; font-weight: 700; text-decoration: none; display: inline-block; }
+
+/* ---------- why, skill references, warnings ---------- */
+.row .why { color: var(--muted); font-style: italic; font-size: 13.5px; margin-top: 3px; overflow-wrap: anywhere; }
+.row .why.same { font-size: 12px; color: var(--faint); }
+.row .why::before { content: var(--why-label, "why: "); font-style: normal; font-weight: 800; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.b-ref { background: color-mix(in srgb, var(--p-purple) 55%, var(--surface)); border-style: dashed; font-weight: 700; }
+.b-warn { background: var(--p-orange); font-weight: 700; white-space: normal; }
+.warns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.warns .badge { font-size: 12px; padding: 1px 8px; }
+.warns .badge code { font-size: 11.5px; }
+.k-plan { background: var(--p-orange); }
+
+/* ---------- plan ---------- */
+.plan-card { margin-bottom: 22px; }
+.plan-card .card-head .pill { font-size: 12px; }
+.plan-card details > summary { list-style: none; cursor: pointer; padding: 8px 16px; font-weight: 800; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.plan-card details > summary::-webkit-details-marker { display: none; }
+.plan-card details > summary::before { content: "▸"; transition: transform .15s; display: inline-block; }
+.plan-card details[open] > summary::before { transform: rotate(90deg); }
+.plan-card .md { max-height: 420px; overflow: auto; padding-top: 0; }
+.plan-cmp { border-top: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); padding: 12px 16px 16px; }
+.plan-cmp h3 { font: 400 21px/1.1 var(--hand); margin: 0 0 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.plan-cmp .note { padding: 0 0 8px; }
+.plan-cmp ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.plan-cmp li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 13.5px; }
+.plan-cmp li code { overflow-wrap: anywhere; }
+.plan-cmp .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.plan-cmp .eyebrow { margin-top: 2px; }
+.b-miss { background: var(--surface-2); border-style: dashed; }
+.b-extra { background: var(--p-pink); }
+
+/* ---------- setup ---------- */
+.setup-head { padding: 16px 20px; margin-bottom: 22px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.setup-head h2 { font: 400 34px/1 var(--hand); margin: 0; }
+.setup-head .path { font-family: var(--mono); font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.setup-head .sum { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.pill { font-size: 12.5px; font-weight: 800; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--ink); background: var(--surface); white-space: nowrap; }
+.pill.ok { background: var(--p-green); } .pill.no { background: var(--p-pink); } .pill.info { background: var(--p-blue); }
+.setup-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.setup-col { display: grid; gap: 22px; min-width: 0; }
+@media (max-width: 980px) { .setup-grid { grid-template-columns: 1fr; } }
+.card .pad { padding: 12px 16px 16px; }
+.skill { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 16px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.skill:last-child { border-bottom: 0; }
+.skill h3 { margin: 0; font: 400 22px/1.1 var(--hand); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.skill .why { margin: 4px 0 0; font-size: 14px; color: var(--text); }
+.skill .why b { color: var(--muted); font-weight: 800; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; margin-right: 4px; }
+.skill .sp { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--text); margin-top: 6px; overflow-wrap: anywhere; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.skill .sp .ico { width: 14px; height: 14px; color: var(--muted); }
+.setup-explain { flex-basis: 100%; min-width: 0; margin: 0; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+.setup-explain code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 6px; color: var(--text); }
+.ed-confirm, .ed-done { margin: 0 16px 12px; padding: 10px 12px; border-radius: 12px; border: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; font-weight: 700; }
+.ed-confirm { background: color-mix(in srgb, var(--p-yellow) 45%, transparent); }
+.ed-done { background: color-mix(in srgb, var(--p-green) 45%, transparent); }
+.ed-confirm[hidden], .ed-done[hidden] { display: none; }
+.ed-confirm code, .ed-done code { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; flex: 1 1 260px; }
+/* ---------- where this session runs ---------- */
+.where { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 0; margin-bottom: 16px; overflow: hidden; }
+.where > div { padding: 14px 20px; min-width: 0; }
+.where > div + div { border-left: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+.where h2 { font: 400 30px/1.05 var(--hand); margin: 0 0 4px; overflow-wrap: anywhere; }
+.where .wpath { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.where .wpath code { font-family: var(--mono); font-size: 12.5px; color: var(--text); overflow-wrap: anywhere; min-width: 0; }
+.where .wcwd { font-size: 12px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.where dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin: 0; }
+.where dt { font-weight: 800; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.where dd { margin: 0; font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.where dd .raw { font-family: var(--mono); font-size: 11.5px; color: var(--faint); font-weight: 600; }
+.btn-txt.sm { padding: 2px 9px; font-size: 12px; box-shadow: none; }
+@media (max-width: 900px) { .where { grid-template-columns: 1fr; } .where > div + div { border-left: 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); } }
+.scope-p { background: var(--p-yellow); } .scope-u { background: var(--p-blue); }
+.used { font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.used.zero { color: var(--faint); font-weight: 700; }
+.btn-txt { border: 2px solid var(--ink); background: var(--surface); border-radius: 11px; padding: 5px 13px; font-weight: 800; font-size: 13.5px; box-shadow: var(--shadow-sm); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.btn-txt:hover { background: var(--p-yellow); }
+.btn-txt:active { transform: translate(1px, 1px); box-shadow: none; }
+.btn-txt.primary { background: var(--p-pink); }
+.btn-txt:disabled { opacity: .5; cursor: not-allowed; }
+.btn-txt .ico { width: 16px; height: 16px; }
+.mini { list-style: none; margin: 0; padding: 0; }
+.mini li { padding: 8px 0; border-bottom: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent); font-size: 14px; }
+.mini li:last-child { border-bottom: 0; }
+.mini .nm { font-weight: 800; }
+.mini .ds { color: var(--muted); font-size: 13px; }
+.mem-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mem pre { margin: 6px 0 0; padding: 8px 10px; background: var(--surface-2); border-radius: 9px; font: 12px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: auto; }
+.hk { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.hk .badge { background: var(--surface-2); font-weight: 700; }
+.hk .badge.ours { background: var(--p-yellow); }
+.sugs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; padding: 14px 16px 18px; }
+.sug { border: 2px solid var(--ink); border-radius: 14px 12px 15px 11px; padding: 12px 14px; background: var(--surface); display: flex; flex-direction: column; gap: 6px; }
+.sug h4 { margin: 0; font: 400 21px/1.1 var(--hand); }
+.sug p { margin: 0; font-size: 13.5px; color: var(--muted); flex: 1; }
+.sug .btn-txt { align-self: flex-start; }
+.note { font-size: 13px; color: var(--muted); padding: 10px 16px 14px; }
+
+/* ---------- editor ---------- */
+dialog.editor { border: 2.5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); background: var(--surface); color: var(--text); padding: 0; width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - 40px); }
+dialog.editor::backdrop { background: color-mix(in srgb, #1c1e24 45%, transparent); }
+.editor form { display: flex; flex-direction: column; max-height: calc(100vh - 44px); }
+.editor .ed-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); flex-wrap: wrap; }
+.editor .ed-head h2 { margin: 0; font: 400 28px/1 var(--hand); }
+.editor .ed-path { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.editor .ed-name { display: flex; gap: 8px; align-items: center; padding: 10px 16px 0; flex-wrap: wrap; }
+.editor .ed-name input { border: 2px solid var(--ink); border-radius: 10px; padding: 6px 10px; background: var(--surface); font-family: var(--mono); font-size: 13.5px; min-width: 240px; }
+.editor .ed-name label { font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.editor textarea { margin: 12px 16px; min-height: 52vh; flex: 1; resize: vertical; border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); font: 13px/1.55 var(--mono); color: var(--text); tab-size: 2; }
+.editor textarea:focus, .editor input:focus { outline: 3px solid color-mix(in srgb, var(--p-yellow) 80%, var(--ink)); outline-offset: 1px; }
+.editor .ed-foot { display: flex; align-items: center; gap: 10px; padding: 0 16px 14px; flex-wrap: wrap; }
+.editor .ed-msg { flex: 1; font-size: 13.5px; font-weight: 700; color: var(--muted); min-width: 200px; }
+.editor .ed-msg.err { color: var(--danger); } .editor .ed-msg.ok { color: var(--ok); }
+
+/* ---------- map ---------- */
+.map-head .map-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.map-head .btn.zoom { width: 32px; height: 32px; font: 800 18px/1 var(--sans); }
+.map-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
+.map-grid.with-side { grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); }
+.map-canvas-card { overflow: hidden; min-width: 0; }
+.map-canvas { position: relative; height: clamp(440px, calc(100vh - 300px), 860px); overflow: hidden; touch-action: none; cursor: grab; border-radius: inherit; }
+.map-canvas.dragging { cursor: grabbing; }
+.map-canvas svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.map-canvas .map-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--muted); }
+.map-side { display: grid; gap: 22px; min-width: 0; }
+.map-grid:not(.with-side) .map-side { display: none; }
+.map-side .panel { max-height: calc(100vh - 40px); }
+.map-side #diffPanel:not([hidden]) ~ #mapPanel { display: none; }
+.map-list { display: none; list-style: none; margin: 0; padding: 0; gap: 12px; }
+#mapSvg text { pointer-events: none; }
+.node { cursor: pointer; outline: none; }
+.node .shadow { fill: var(--shadow-ink); }
+.node .body { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; transition: fill .2s; }
+.node:hover .body { fill: color-mix(in srgb, var(--p-yellow) 25%, var(--surface)); }
+.node.lit .body { fill: color-mix(in srgb, var(--p-yellow) 55%, var(--surface)); }
+.node.sel .body { stroke-width: 4; }
+.node .halo { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0; }
+.node.sel .halo, .node:focus-visible .halo { opacity: .8; }
+.node.missing .body { stroke-dasharray: 7 5; }
+.node .nm { font: 400 19px var(--hand); fill: var(--text); }
+.node .pth { font: 600 11px var(--mono); fill: var(--muted); }
+.node.missing .pth { fill: var(--danger); }
+.node .cnt { font: 800 11.5px var(--sans); fill: var(--muted); }
+.node.lit .cnt { fill: var(--text); }
+.node .kpill { stroke: var(--ink); stroke-width: 1.5; }
+.node .kpill-t { font: 800 10.5px var(--sans); fill: var(--text); letter-spacing: .02em; }
+.kp-frontend { fill: var(--p-yellow); } .kp-backend { fill: var(--p-blue); } .kp-worker { fill: var(--p-purple); }
+.kp-external { fill: var(--p-pink); } .kp-infra { fill: var(--p-orange); } .kp-data { fill: var(--p-green); }
+.kb-frontend { background: var(--p-yellow); } .kb-backend { background: var(--p-blue); } .kb-worker { background: var(--p-purple); }
+.kb-external { background: var(--p-pink); } .kb-infra { background: var(--p-orange); } .kb-data { background: var(--p-green); }
+.node .dot { fill: #3fae45; stroke: var(--ink); stroke-width: 1.5; }
+.node .ring { fill: none; stroke: #3fae45; stroke-width: 2.5; transform-box: fill-box; transform-origin: center; animation: pulse 1.4s ease-out infinite; }
+.node .pbadge circle { fill: var(--p-pink); stroke: var(--ink); stroke-width: 1.5; }
+.node .pbadge text { font: 800 11px var(--sans); fill: var(--text); text-anchor: middle; }
+.edge path.ln { fill: none; stroke: color-mix(in srgb, var(--ink) 72%, transparent); stroke-width: 2; }
+.edge.async path.ln { stroke-dasharray: 7 6; }
+.edge.dim path.ln { opacity: .35; }
+.edge.hot path.ln { stroke: var(--ink); stroke-width: 3; }
+.edge .el rect { fill: var(--surface); stroke: color-mix(in srgb, var(--ink) 60%, transparent); stroke-width: 1.3; }
+.edge .el text { font: 800 10.5px var(--sans); fill: var(--muted); text-anchor: middle; }
+.edge.hot .el text { fill: var(--text); }
+.mk { fill: color-mix(in srgb, var(--ink) 72%, transparent); }
+.trail path { fill: none; stroke: color-mix(in srgb, var(--p-pink) 75%, var(--ink)); stroke-width: 4; stroke-linecap: round; opacity: .8; stroke-dasharray: 2 9; }
+.mk-trail { fill: color-mix(in srgb, var(--p-pink) 75%, var(--ink)); }
+.map-errors ul, .map-drift ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.map-errors li, .map-drift li { font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.map-errors code, .map-drift code { overflow-wrap: anywhere; }
+.map-errors .card-head h2 { color: var(--danger); }
+.drift-pill { background: var(--p-orange); cursor: pointer; font-family: inherit; }
+.drift-pill:hover { background: var(--p-yellow); }
+.map-drift .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.map-create pre, .mp-sec pre { margin: 6px 0 10px; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22em; overflow: auto; }
+.map-create .cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 980px) { .map-create .cols { grid-template-columns: 1fr; } }
+#mapPanel .mp-head { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px 10px; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+#mapPanel .mp-head h2 { font: 400 27px/1.05 var(--hand); margin: 2px 0 0; overflow-wrap: anywhere; }
+#mapPanel .mp-head .mono { font-size: 12px; color: var(--muted); }
+#mapPanel .mp-head > div { flex: 1; min-width: 0; }
+.mp-sec { padding: 12px 16px; border-bottom: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
+.mp-sec:last-child { border-bottom: 0; }
+.mp-sec h3 { font: 400 21px/1.1 var(--hand); margin: 0 0 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mp-sec p { margin: 0 0 6px; font-size: 14px; }
+.mp-sec dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 13.5px; }
+.mp-sec dt { font-weight: 800; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+.mp-sec dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.mp-sec ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.mp-sec li { font-size: 13.5px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.linkbtn { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-decoration-style: wavy; text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent); text-underline-offset: 3px; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.linkbtn:hover { background: color-mix(in srgb, var(--p-yellow) 45%, transparent); }
+.linkbtn.mono { font-family: var(--mono); font-size: 12.5px; }
+.mp-sec .file { padding: 3px 6px; }
+.mp-sec .md { padding: 0; max-height: 360px; overflow: auto; }
+.mp-sec details > summary { cursor: pointer; font-weight: 800; font-size: 13px; color: var(--muted); }
+.mnode { width: 100%; text-align: left; display: grid; gap: 4px; padding: 12px 14px; background: var(--surface); border: 2.5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.mnode.lit { background: color-mix(in srgb, var(--p-yellow) 55%, var(--surface)); }
+.mnode.sel { outline: 3px dashed var(--ink); outline-offset: 2px; }
+.mnode .nm { font: 400 21px/1.1 var(--hand); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mnode .pth { font: 600 12px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.mnode .lk { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.mnode .live-dot { width: 10px; height: 10px; border-radius: 50%; background: #3fae45; border: 1.5px solid var(--ink); display: inline-block; }
+@media (max-width: 1100px) { .map-grid.with-side { grid-template-columns: minmax(0, 1fr) minmax(300px, 340px); } }
+@media (max-width: 760px) {
+  .map-canvas-card { display: none; }
+  .map-list { display: grid; }
+  .map-grid, .map-grid.with-side { grid-template-columns: 1fr; }
+  .map-head .zoom, #mapFit { display: none; }
+}
+</style>
+<meta name="iw-token" content="__INKWATCH_TOKEN__">
+<meta name="iw-name" content="__AW_NAME__">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="brand">__AW_NAME__</h1>
+      <p data-i18n="app.tagline">what your coding agent is doing, live, and only on this machine</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="View" data-i18n-aria="tabs.aria">
+      <button role="tab" id="tabLive" aria-selected="true" data-i18n="tab.live">live</button>
+      <button role="tab" id="tabMap" aria-selected="false" data-i18n="tab.map">map</button>
+      <button role="tab" id="tabSetup" aria-selected="false" data-i18n="tab.setup">setup</button>
+    </div>
+    <div class="controls">
+      <div class="field">
+        <label for="session" data-i18n="session.label">Session</label>
+        <select id="session" aria-label="Session" data-i18n-aria="session.label"></select>
+      </div>
+      <button class="chip" id="follow" aria-pressed="true" data-i18n="follow" data-i18n-title="follow.title">follow active</button>
+      <span class="conn" id="conn"><i></i><span>connecting…</span></span>
+      <select id="lang" class="lang" aria-label="Language" data-i18n-aria="lang.aria"><option value="en">English</option></select>
+      <button class="btn" id="theme" aria-label="Change theme" data-i18n-aria="theme.aria"></button>
+    </div>
+  </header>
+
+  <div id="liveView">
+  <div class="card where" id="where" hidden>
+    <div>
+      <p class="eyebrow" data-i18n="where.eyebrow">Where this session is</p>
+      <h2 id="whereName">—</h2>
+      <div class="wpath"><code id="wherePath"></code><button class="btn-txt sm" id="copyPath" type="button" data-i18n="where.copyPath">copy path</button></div>
+      <div class="wcwd" id="whereCwd" hidden></div>
+    </div>
+    <div><dl id="whereFacts"></dl></div>
+  </div>
+  <div class="card now" id="now">
+    <section>
+      <div class="now-title">
+        <h2 data-i18n="now.title">Now</h2>
+        <span class="status" id="status"><span class="dot"></span><span data-i18n="status.none">no session</span></span>
+        <span class="mode" id="mode" hidden></span>
+        <span class="skill-now" id="skillNow" hidden></span>
+      </div>
+      <p class="eyebrow" data-i18n="now.youAsked">You asked</p>
+      <p class="prompt-quote" id="prompt"><span class="empty" data-i18n="now.noPrompt">no request yet</span></p>
+      <div class="warns" id="skillWarns" hidden></div>
+    </section>
+    <section>
+      <p class="eyebrow" data-i18n="now.currentTask">Current task</p>
+      <div id="task"><p class="empty" data-i18n="now.noTasks">no task list in this session</p></div>
+    </section>
+    <section>
+      <p class="eyebrow" data-i18n="now.lastAction">Last action</p>
+      <div id="last"><p class="empty" data-i18n="now.nothing">nothing yet</p></div>
+    </section>
+  </div>
+
+  <section class="card plan-card" id="planCard" hidden>
+    <div class="card-head"><h2 data-i18n="plan.title">Plan</h2><span class="count" id="planWhen"></span><span id="planState"></span><span class="spacer"></span><span class="count" id="planCount"></span></div>
+    <details id="planDetails" open><summary id="planSummary">plan text</summary><div class="md" id="planBody"></div></details>
+    <div class="plan-cmp" id="planCmp"></div>
+  </section>
+
+  <div class="main" id="main">
+    <aside class="card panel" id="filesPanel">
+      <div class="card-head"><h2 data-i18n="files.title">Files</h2><span class="count" id="filesCount"></span></div>
+      <div class="body"><ul class="tree" id="tree"></ul></div>
+      <div class="legend"><span class="badge b-created" data-i18n="badge.created">created</span><span class="badge b-edited" data-i18n="badge.edited">edited</span><span class="badge b-read" data-i18n="badge.read">read</span><span data-i18n="files.legendHint">· click to see the content or the diff</span></div>
+    </aside>
+
+    <section class="card panel" id="timelinePanel">
+      <div class="card-head">
+        <h2 data-i18n="tl.title">Timeline</h2><span class="count" id="tlCount"></span><span class="spacer"></span>
+        <div class="filters">
+          <button class="chip" id="fReads" aria-pressed="false" data-i18n="tl.hideReads">hide reads</button>
+          <button class="chip" id="fErrors" aria-pressed="false" data-i18n="tl.errorsOnly">errors only</button>
+          <button class="chip" id="fWhy" aria-pressed="true" data-i18n="tl.showWhy" data-i18n-title="tl.showWhy.title">show whys</button>
+        </div>
+      </div>
+      <div class="body"><ol class="timeline" id="timeline"></ol></div>
+    </section>
+
+    <section class="card panel" id="diffPanel" hidden>
+      <div class="card-head diff-head">
+        <h2 id="panelTitle">Diff</h2><span class="fname" id="diffName"></span><span class="spacer"></span>
+        <span class="vtabs" id="viewTabs" hidden><button class="chip" data-view="content" aria-pressed="false" data-i18n="viewer.content">content</button><button class="chip" data-view="diff" aria-pressed="false" data-i18n="viewer.diffTab">diff</button></span>
+        <span class="vtabs" id="mdTabs" hidden><button class="chip" data-md="text" aria-pressed="false" data-i18n="viewer.text">text</button><button class="chip" data-md="rendered" aria-pressed="false" data-i18n="viewer.rendered">rendered</button></span>
+        <span class="diff-stats" id="diffStats"></span>
+        <button class="btn" id="diffClose" aria-label="Close diff" data-i18n-aria="viewer.closeDiff" data-i18n-title="viewer.close"></button>
+      </div>
+      <div class="body" id="diffBody"></div>
+    </section>
+  </div>
+  </div>
+
+  <div id="mapView" hidden>
+    <div class="card setup-head map-head">
+      <h2 id="mapTitle">Map</h2>
+      <span class="path" id="mapPath"></span>
+      <div class="sum" id="mapSum"></div>
+      <div class="map-tools">
+        <button class="chip" id="mapTrail" aria-pressed="false" data-i18n="map.trail" data-i18n-title="map.trail.title">session path</button>
+        <button class="btn zoom" id="mapZoomOut" aria-label="Zoom out" data-i18n-aria="map.zoomOut" data-i18n-title="map.zoomOut">−</button>
+        <button class="btn zoom" id="mapZoomIn" aria-label="Zoom in" data-i18n-aria="map.zoomIn" data-i18n-title="map.zoomIn">+</button>
+        <button class="btn-txt" id="mapFit" data-i18n="map.fit" data-i18n-title="map.fit.title">fit</button>
+      </div>
+      <p class="setup-explain" id="mapExplain"></p>
+    </div>
+    <section class="card map-errors" id="mapErrors" hidden style="margin-bottom:22px"></section>
+    <section class="card map-create" id="mapCreate" hidden style="margin-bottom:22px"></section>
+    <div class="map-grid" id="mapGrid">
+      <section class="card map-canvas-card">
+        <div class="map-canvas" id="mapCanvas"><svg id="mapSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System map" data-i18n-aria="map.svgAria"></svg><div class="map-empty" id="mapEmpty" hidden></div></div>
+        <div class="legend" id="mapLegend"></div>
+      </section>
+      <ol class="map-list" id="mapList" aria-label="Map services" data-i18n-aria="map.listAria"></ol>
+      <aside class="map-side" id="mapSide"><section class="card panel" id="mapPanel" hidden></section></aside>
+    </div>
+    <section class="card map-drift" id="mapDrift" hidden style="margin-top:22px"></section>
+  </div>
+
+  <div id="setupView" hidden>
+    <div class="card setup-head">
+      <h2 data-i18n="setup.title">Setup</h2>
+      <span class="path" id="setupPath"></span>
+      <div class="sum" id="setupSum"></div>
+      <p class="setup-explain" id="setupExplain"></p>
+    </div>
+    <div class="setup-grid">
+      <div class="setup-col">
+        <section class="card" id="skillsCard">
+          <div class="card-head"><h2 data-i18n="setup.skills">Skills</h2><span class="count" id="skillsCount"></span><span class="spacer"></span>
+            <button class="btn-txt" id="showSugs" hidden data-i18n="setup.suggestions">suggestions</button>
+            <button class="btn-txt primary" id="newSkill" data-i18n="setup.newSkill">+ new skill</button></div>
+          <div id="skillsList"></div>
+        </section>
+        <section class="card" id="sugsCard" hidden>
+          <div class="card-head"><h2 data-i18n="setup.sugsTitle">Starter suggestions</h2><span class="spacer"></span><button class="btn-txt" id="sugsToggle" hidden data-i18n="setup.hide">hide</button></div>
+          <p class="note" style="padding-bottom:0" data-i18n="setup.sugsNote">Short skills that tend to help a product team.</p>
+          <div class="sugs" id="sugs"></div>
+        </section>
+      </div>
+      <div class="setup-col">
+        <section class="card"><div class="card-head"><h2 data-i18n="setup.memory">Project memory</h2></div><div class="pad" id="memory"></div></section>
+        <section class="card"><div class="card-head"><h2 data-i18n="setup.subagents">Subagents</h2><span class="count" id="agentsCount"></span></div><div class="pad" id="agents"></div></section>
+        <section class="card"><div class="card-head"><h2 data-i18n="setup.hooks">Configured hooks</h2></div><div class="pad" id="hooks"></div></section>
+        <section class="card" id="commandsCard" hidden><div class="card-head"><h2 data-i18n="setup.commands">Commands (legacy)</h2></div><div class="pad" id="commands"></div></section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog class="editor" id="editor">
+  <form method="dialog" id="edForm">
+    <div class="ed-head"><h2 id="edTitle">Skill</h2><span class="ed-path" id="edPath"></span></div>
+    <div class="ed-name" id="edNameRow" hidden><label for="edName" data-i18n="ed.name">name</label><input id="edName" placeholder="e.g. review-pr" data-i18n-ph="ed.namePh" autocomplete="off" spellcheck="false"><span class="ed-path" id="edNameHint"></span></div>
+    <textarea id="edText" spellcheck="false" aria-label="SKILL.md content" data-i18n-aria="ed.textAria"></textarea>
+    <div class="ed-confirm" id="edConfirm" hidden><span data-i18n="ed.willCreate">will create:</span><code id="edDest"></code>
+      <button type="button" class="btn-txt" id="edBack" data-i18n="ed.back">back</button><button type="button" class="btn-txt primary" id="edConfirmYes" data-i18n="ed.createHere">create here</button></div>
+    <div class="ed-done" id="edDone" hidden><span data-i18n="ed.createdAt">created at</span><code id="edDonePath"></code><button type="button" class="btn-txt sm" id="edCopy" data-i18n="ed.copy">copy</button></div>
+    <div class="ed-foot"><span class="ed-msg" id="edMsg"></span>
+      <button type="button" class="btn-txt" id="edCancel" data-i18n="ed.close">close</button>
+      <button type="button" class="btn-txt primary" id="edSave" data-i18n="ed.save">save</button></div>
+  </form>
+</dialog>
+
+<script>
+// ---------- access key (remote mode) ----------
+// Opened with ?k=… (an embedding iframe, or the URL the server prints): the page sends the key on
+// every fetch (header) and on the SSE (query; EventSource takes no headers). In another site's iframe
+// the SameSite=Lax cookie is not sent, so the key lives in the URL and never in the log.
+const AW_KEY = new URLSearchParams(location.search).get('k') || '';
+function awFetch(url, opts = {}) {
+  if (!AW_KEY) return fetch(url, opts);
+  return fetch(url, { ...opts, headers: { ...(opts.headers || {}), 'X-Inkwatch-Key': AW_KEY } });
+}
+// Direct visit (not in an iframe): the server already set the cookie, so drop the key from the address bar.
+if (AW_KEY && window.top === window.self) { try { const u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(null, '', u); } catch {} }
+'use strict';
+// ---------- hand-drawn icons (pen stroke) ----------
+const P = {
+  read: '<path d="M2.5 12.3c2.6-4.6 6-6.8 9.6-6.7 3.7.1 6.9 2.4 9.4 6.5-2.4 4.2-5.8 6.4-9.5 6.4-3.7 0-7-2.1-9.5-6.2z"/><circle cx="12" cy="12.1" r="2.9"/>',
+  edit: '<path d="M4.2 19.6l1-4.4L15.9 4.5c.8-.8 2-.8 2.8 0l.9.9c.8.8.8 2 0 2.8L8.9 18.8l-4.7.8z"/><path d="M13.8 6.7l3.6 3.5"/>',
+  create: '<path d="M6.1 3.4h7.6l4.6 4.7v12.3c0 .2-.1.3-.3.3H6.2c-.3 0-.4-.1-.4-.4V3.8c0-.2.1-.4.3-.4z"/><path d="M13.4 3.6v4.8h4.8"/><path d="M12 11.2v6.2M8.9 14.3h6.2"/>',
+  bash: '<path d="M3.4 5.6c0-.9.6-1.5 1.5-1.5h14.3c.9 0 1.5.7 1.5 1.5v12.7c0 .9-.7 1.5-1.5 1.5H4.9c-.9 0-1.5-.6-1.5-1.5z"/><path d="M6.8 9.3l3.2 2.8-3.3 2.7"/><path d="M12.4 15.1h4.8"/>',
+  search: '<circle cx="10.4" cy="10.3" r="6.1"/><path d="M15 15.1l5.4 5.2"/>',
+  web: '<circle cx="12" cy="12" r="8.8"/><path d="M3.4 11.8c5.7.4 11.4.4 17.2 0M12 3.3c-2.6 2.6-3.6 5.6-3.6 8.7s1 6.1 3.6 8.7M12 3.3c2.6 2.6 3.6 5.6 3.6 8.7s-1 6.1-3.6 8.7"/>',
+  agent: '<path d="M5.9 7.8h12.3c.9 0 1.5.7 1.5 1.5v8.4c0 .9-.6 1.5-1.5 1.5H5.9c-.9 0-1.5-.7-1.5-1.5V9.3c0-.9.7-1.5 1.5-1.5z"/><path d="M12 7.6V4.6"/><circle cx="12" cy="3.6" r="1"/><circle cx="9.2" cy="12.6" r="1.1"/><circle cx="14.8" cy="12.6" r="1.1"/><path d="M9.6 16c1.5.9 3.3.9 4.8 0"/>',
+  task: '<path d="M4.6 4.1h4.4c.4 0 .8.3.8.8v4.4c0 .4-.3.8-.8.8H4.6c-.4 0-.8-.3-.8-.8V4.9c0-.4.4-.8.8-.8z"/><path d="M5.2 7.2l1.3 1.3 2.4-2.6"/><path d="M12.6 7.1c2.6-.2 5.2-.1 7.8 0"/><path d="M4.6 13.8h4.4c.4 0 .8.3.8.8V19c0 .4-.3.8-.8.8H4.6c-.4 0-.8-.3-.8-.8v-4.4c0-.4.4-.8.8-.8z"/><path d="M12.6 16.9c2.6.1 5.2.1 7.8-.1"/>',
+  prompt: '<path d="M4.3 5.2c4.9-1.3 10.4-1.3 15.4 0 .5 3 .5 6.1 0 9.1-3.3.9-6.5 1.2-9.6 1l-4.9 3.9.8-4.6c-.6-.1-1.1-.2-1.7-.3-.5-3-.5-6.1 0-9.1z"/>',
+  stop: '<path d="M5.4 21V3.8"/><path d="M5.6 4.4c3.9-1.9 7.2 1.6 12.9-.1-.7 3.2-.7 5.6.1 8.4-5.7 1.7-9-1.8-12.9.1"/>',
+  notice: '<path d="M6.3 16.7V11c0-3.3 2.5-6 5.7-6s5.7 2.7 5.7 6v5.7l1.6 1.6H4.7z"/><path d="M10 20.2c.9 1 3.1 1 4 0"/>',
+  session: '<circle cx="12" cy="12" r="8.8"/><path d="M10 8.4l5.4 3.6-5.4 3.7z"/>',
+  other: '<path d="M14.6 3.8a4.6 4.6 0 0 0-4.5 6.1l-6 6c-.8.8-.8 2 0 2.8.8.8 2 .8 2.8 0l6-6a4.6 4.6 0 0 0 6.1-4.5l-2.7 2.6-2.4-.5-.5-2.4z"/>',
+  skill: '<path d="M11.4 3.2c.7 3.9 2.6 6 6.7 6.8-4.1.7-6 2.9-6.7 6.8-.6-3.9-2.6-6.1-6.6-6.8 4-.8 6-2.9 6.6-6.8z"/><path d="M18.6 15.2c.3 1.6 1 2.4 2.6 2.7-1.6.3-2.3 1.1-2.6 2.7-.3-1.6-1-2.4-2.6-2.7 1.6-.3 2.3-1.1 2.6-2.7z"/>',
+  plan: '<path d="M8.4 4.4H6.3c-.8 0-1.4.6-1.4 1.4v13.7c0 .8.6 1.4 1.4 1.4h11.4c.8 0 1.4-.6 1.4-1.4V5.8c0-.8-.6-1.4-1.4-1.4h-2.1"/><path d="M9 3.2h6c.3 0 .5.2.5.5v1.6c0 .3-.2.5-.5.5H9c-.3 0-.5-.2-.5-.5V3.7c0-.3.2-.5.5-.5z"/><path d="M8.3 10.6h7.4M8.3 14h7.4M8.3 17.3h4.6"/>',
+  folder: '<path d="M3.3 6.4c0-.8.6-1.4 1.4-1.4h4.2l2 2.3h8.4c.8 0 1.4.6 1.4 1.4v9.5c0 .8-.6 1.4-1.4 1.4H4.7c-.8 0-1.4-.6-1.4-1.4z"/>',
+  close: '<path d="M6 6.2c4 3.8 7.9 7.7 11.8 11.6M17.9 6.1C14 10 10 14 6.1 17.9"/>',
+  check: '<path d="M5 12.6l4.3 4.2 9.8-10"/>',
+  clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.2v5.1l3.3 2"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+  moon: '<path d="M19.6 14.6A8.2 8.2 0 0 1 9.4 4.4a8.2 8.2 0 1 0 10.2 10.2z"/>',
+  auto: '<circle cx="12" cy="12" r="8.6"/><path d="M12 3.4v17.2"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor"/>',
+};
+const ico = (k) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.other}</svg>`;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (id) => document.getElementById(id);
+const APP_NAME = document.querySelector('meta[name="iw-name"]').content || 'inkwatch';
+
+// ---------- i18n ----------
+// One JSON file per locale in /locales (index.json lists them). English is the base: a key missing in
+// the chosen locale falls back to English, then to the key itself. Values may use {name} placeholders;
+// plural values are objects { one, other, ... } picked with Intl.PluralRules from params.n.
+let LANG = 'en', DICT = {}, EN = {}, LOCALES = { en: 'English' };
+const LANG_KEY = 'iw-lang';
+const nf = () => new Intl.NumberFormat(LANG);
+function t(key, p, escape = false) {
+  let v = Object.prototype.hasOwnProperty.call(DICT, key) ? DICT[key] : EN[key];
+  if (v == null) return key;
+  if (typeof v === 'object') {
+    const cat = new Intl.PluralRules(LANG).select(Number(p && p.n) || 0);
+    v = v[cat] ?? v.other ?? (EN[key] && (EN[key][cat] ?? EN[key].other)) ?? key;
+  }
+  return String(v).replace(/\{(\w+)\}/g, (m, k) => {
+    if (!p || p[k] == null) return m;
+    const val = typeof p[k] === 'number' ? nf().format(p[k]) : String(p[k]);
+    return escape ? esc(val) : val;
+  });
+}
+// For HTML contexts: the template (trusted, from our locale files) keeps its markup, params are escaped.
+const th = (key, p) => t(key, p, true);
+const has = (key) => Object.prototype.hasOwnProperty.call(DICT, key) || Object.prototype.hasOwnProperty.call(EN, key);
+// Server errors come with a stable code; translate it when we know it, else show the English text.
+function srvMsg(j, fallbackKey = 'err.generic') {
+  if (j && j.code && has('srv.' + j.code)) return t('srv.' + j.code, j.params || {});
+  return (j && (j.error || j.message)) || t(fallbackKey);
+}
+async function fetchLocale(code) {
+  const r = await awFetch(`/locales/${encodeURIComponent(code)}.json`);
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+function detectLang() {
+  const want = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).filter(Boolean);
+  const codes = Object.keys(LOCALES);
+  for (const l of want) {
+    const exact = codes.find((c) => c.toLowerCase() === l.toLowerCase());
+    if (exact) return exact;
+    const base = l.split('-')[0].toLowerCase();
+    const near = codes.find((c) => c.split('-')[0].toLowerCase() === base);
+    if (near) return near;
+  }
+  return 'en';
+}
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  for (const el of document.querySelectorAll('[data-i18n-ph]')) el.placeholder = t(el.dataset.i18nPh);
+  document.documentElement.style.setProperty('--why-label', JSON.stringify(t('why.prefix')));
+  const sel = $('lang');
+  sel.innerHTML = Object.entries(LOCALES).map(([c, label]) => `<option value="${esc(c)}"${c === LANG ? ' selected' : ''}>${esc(label)}</option>`).join('');
+}
+async function setLang(code, remember) {
+  if (!LOCALES[code]) code = 'en';
+  try { DICT = code === 'en' ? EN : await fetchLocale(code); } catch { DICT = EN; code = 'en'; }
+  LANG = code;
+  if (remember) { try { localStorage.setItem(LANG_KEY, code); } catch {} }
+  applyStatic();
+  if (typeof applyTheme === 'function') applyTheme();
+  if (typeof refreshLangDependent === 'function') refreshLangDependent();
+}
+async function initI18n() {
+  try { const r = await awFetch('/locales/index.json'); if (r.ok) LOCALES = await r.json(); } catch {}
+  try { EN = await fetchLocale('en'); } catch { EN = {}; }
+  let saved = null;
+  try { saved = localStorage.getItem(LANG_KEY); } catch {}
+  await setLang(saved && LOCALES[saved] ? saved : detectLang(), false);
+}
+$('lang').onchange = (ev) => setLang(ev.target.value, true);
+// Brand: "inkwatch" → "ink<em>watch</em>" (highlighter on the last part).
+(() => { const m = /^(.*?)(watch)$/i.exec(APP_NAME); $('brand').innerHTML = m && m[1] ? `${esc(m[1])}<em>${esc(m[2])}</em>` : esc(APP_NAME); })();
+
+// ---------- dates and numbers (Intl, in the UI language) ----------
+const dtf = (o) => new Intl.DateTimeFormat(LANG, o);
+const unit = (u, n, display = 'short') => new Intl.NumberFormat(LANG, { style: 'unit', unit: u, unitDisplay: display, maximumFractionDigits: 1 }).format(n);
+
+// ---------- theme (system / light / dark), remembered only in this browser ----------
+const THEMES = ['auto', 'light', 'dark'];
+let theme = 'auto';
+try { theme = localStorage.getItem('iw-theme') || 'auto'; } catch {}
+function applyTheme() {
+  if (theme === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', theme);
+  $('theme').innerHTML = ico(theme === 'auto' ? 'auto' : theme === 'light' ? 'sun' : 'moon');
+  $('theme').title = t('theme.' + theme);
+}
+$('theme').onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; try { localStorage.setItem('iw-theme', theme); } catch {} applyTheme(); };
+applyTheme();
+$('diffClose').innerHTML = ico('close');
+
+// ---------- state ----------
+const S = new Map();             // sid -> session
+let current = null;              // sid on display
+let follow = true;
+let ready = false;
+let selFile = null;              // absolute path of the diff file
+const filters = { reads: false, errors: false };
+let limit = 400;
+
+const READ_TOOLS = new Set(['Read', 'Grep', 'Glob', 'LS', 'TaskList', 'TaskGet', 'ToolSearch', 'ListMcpResourcesTool', 'ReadMcpResourceTool']);
+const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
+
+function base(p) { const parts = String(p || '').split('/').filter(Boolean); return parts[parts.length - 1] || p || '?'; }
+function absPath(f, cwd) {
+  if (!f) return f;
+  if (f.startsWith('/') || /^[A-Za-z]:[\\/]/.test(f)) return f;
+  const parts = (String(cwd || '') + '/' + f).split('/');
+  const out = [];
+  for (const p of parts) { if (p === '..') out.pop(); else if (p && p !== '.') out.push(p); }
+  return '/' + out.join('/');
+}
+
+function session(sid) {
+  let s = S.get(sid);
+  if (!s) {
+    s = { sid, root: null, start: null, last: null, rows: [], byTid: new Map(), files: new Map(), todos: null, tasks: new Map(), taskSeq: 0,
+          todoSrc: null, skillsUsed: [], slashUsed: [], turnSkill: null, taskSkills: new Map(), prompt: null, mode: null, model: null, lastEv: null, lastAction: null, ended: false,
+          cwd: null, host: null, branch: null, entry: null, source: null, plans: [] };
+    S.set(sid, s);
+  }
+  return s;
+}
+
+function kindOf(tool, row) {
+  if (tool === 'Read') return 'read';
+  if (tool === 'Write') return row && row.created ? 'create' : 'edit';
+  if (WRITE_TOOLS.has(tool)) return 'edit';
+  if (tool === 'Bash' || tool === 'PowerShell') return 'bash';
+  if (tool === 'Grep' || tool === 'Glob' || tool === 'LS' || tool === 'ToolSearch') return 'search';
+  if (tool === 'WebFetch' || tool === 'WebSearch') return 'web';
+  if (tool === 'Agent' || tool === 'Task') return 'agent';
+  if (tool === 'Skill') return 'skill';
+  if (tool === 'ExitPlanMode') return 'plan';
+  if (tool === 'TodoWrite' || /^Task(Create|Update|List|Get)$/.test(tool)) return 'task';
+  return 'other';
+}
+
+function describe(row) {
+  const e = row.e, tool = row.tool;
+  switch (tool) {
+    case 'Read': return { verb: t('verb.read'), tgt: row.file };
+    case 'Write': return { verb: row.created ? t('verb.created') : t('verb.rewrote'), tgt: row.file };
+    case 'Edit': case 'MultiEdit': return { verb: t('verb.edited'), tgt: row.file };
+    case 'NotebookEdit': return { verb: t('verb.editedNotebook'), tgt: row.file };
+    case 'Bash': case 'PowerShell': return { verb: e.bg ? t('verb.ranBg') : t('verb.ran'), cmd: e.cmd, desc: e.desc };
+    case 'Grep': return { verb: t('verb.searched'), tgt: `"${e.pattern}"${e.path ? t('tgt.in') + e.path : ''}${e.glob ? ' (' + e.glob + ')' : ''}` };
+    case 'Glob': return { verb: t('verb.searchedFiles'), tgt: `${e.pattern}${e.path ? t('tgt.in') + e.path : ''}` };
+    case 'WebFetch': return { verb: t('verb.opened'), tgt: e.url };
+    case 'WebSearch': return { verb: t('verb.webSearch'), tgt: e.query };
+    case 'Agent': case 'Task': return { verb: t('verb.subagent'), tgt: e.sub && e.sub.desc, desc: e.sub && e.sub.type };
+    case 'TodoWrite': {
+      const n = (e.todos || []).length, cur = (e.todos || []).find((x) => x.s === 'in_progress');
+      return { verb: t('verb.updatedTasks'), tgt: cur ? (cur.a || cur.t) : t('count.items', { n }) };
+    }
+    case 'TaskCreate': return { verb: t('verb.createdTask'), tgt: e.task && e.task.subject };
+    case 'TaskUpdate': {
+      const tk = e.task || {}, s = S.get(row.sid), known = s && s.tasks.get(tk.id);
+      const name = tk.subject || (known && known.subject) || ('#' + (tk.id || '?'));
+      return { verb: tk.status ? t('verb.markedAs', { status: has('task.status.' + tk.status) ? t('task.status.' + tk.status) : tk.status }) : t('verb.updatedTask'), tgt: name };
+    }
+    case 'TaskList': return { verb: t('verb.lookedTasks'), tgt: '' };
+    case 'TaskGet': return { verb: t('verb.readTask'), tgt: e.task && ('#' + e.task.id) };
+    case 'Skill': return { verb: t('verb.usedSkill'), tgt: e.target };
+    case 'ExitPlanMode': return { verb: t('verb.presentedPlan'), tgt: planTitle(e.plan) };
+    default: return { verb: t('verb.used'), tgt: e.target ? `${tool} · ${e.target}` : tool };
+  }
+}
+
+// ---------- apply an event ----------
+function apply(e) {
+  if (!e || !e.sid) return;
+  const s = session(e.sid);
+  const ts = Date.parse(e.ts) || Date.now();
+  if (!s.start) s.start = ts;
+  s.last = ts;
+  if (e.proj) s.root = e.proj; else if (!s.root && e.cwd) s.root = e.cwd;
+  if (e.mode) s.mode = e.mode;
+  if (e.cwd) s.cwd = e.cwd;
+  if (e.host) s.host = e.host;
+  if (e.branch) s.branch = e.branch;
+  if (e.entry) s.entry = e.entry;
+  if (e.ev === 'SessionStart' && e.source) s.source = e.source;
+  if (e.model) s.model = e.model;
+  s.lastEv = e;
+  if (e.ev !== 'SessionEnd') s.ended = false;
+
+  const isTool = e.ev === 'PreToolUse' || e.ev === 'PostToolUse' || e.ev === 'PostToolUseFailure';
+  if (isTool) {
+    let row = e.tid ? s.byTid.get(e.tid) : null;
+    if (!row) {
+      row = { id: e.tid || 'r' + s.rows.length, sid: e.sid, kind: 'tool', tool: e.tool, ts, e, state: 'running', file: null, created: false };
+      s.rows.push(row);
+      if (e.tid) s.byTid.set(e.tid, row);
+    }
+    // merge the Pre and Post fields
+    row.e = { ...row.e, ...e, ts: row.e.ts };
+    if (e.file) row.file = absPath(e.file, e.cwd);
+    if (e.ev === 'PreToolUse') {
+      if (e.tool === 'Write' && e.existed === false) row.created = true;
+    } else {
+      row.state = e.ok === false ? 'fail' : 'ok';
+      if (e.wtype === 'create') row.created = true;
+      if (e.wtype === 'update' && e.tool === 'Write' && row.e.existed !== false) row.created = false;
+      if (e.ev === 'PostToolUseFailure') { row.exit = e.exit; row.err = e.err; row.interrupted = e.interrupted; }
+      if (e.ms != null) row.ms = e.ms;
+      if (row.state === 'ok') afterSuccess(s, row, e);
+    }
+    if (e.tool === 'ExitPlanMode' && !e.agent) notePlan(s, row, e, ts);
+    row.kindIcon = kindOf(row.tool, row);
+    s.lastAction = row;
+    return;
+  }
+  if (e.ev === 'UserPromptSubmit') {
+    s.prompt = e.prompt;
+    s.turnSkill = null;
+    const sl = /^\/([A-Za-z0-9][\w:.-]*)/.exec(e.prompt || '');
+    if (sl) { s.slashUsed.push(sl[1]); s.turnSkill = sl[1]; }
+    s.rows.push({ id: 'p' + s.rows.length, sid: e.sid, kind: 'prompt', ts, e, kindIcon: 'prompt' });
+  } else if (e.ev === 'Stop' || e.ev === 'SessionEnd') {
+    // Call with no Post or Failure by the end of the turn: almost always denied by permission or cancelled.
+    if (!e.agent) for (const r of s.rows) if (r.kind === 'tool' && r.state === 'running' && !r.e.bg && !r.e.agent) r.state = 'noreturn';
+    // Plan with no PostToolUse by the end of the turn: not approved (checked in a real session: rejecting only emits PreToolUse).
+    if (!e.agent) for (const p of s.plans) if (p.state === 'presented') p.state = 'rejected';
+  }
+  if (e.ev === 'Stop') {
+    s.turnSkill = null;
+    s.rows.push({ id: 's' + s.rows.length, sid: e.sid, kind: 'stop', ts, e, kindIcon: 'stop' });
+  } else if (e.ev === 'SubagentStop') {
+    s.rows.push({ id: 'ss' + s.rows.length, sid: e.sid, kind: 'substop', ts, e, kindIcon: 'agent' });
+  } else if (e.ev === 'Notification') {
+    s.rows.push({ id: 'n' + s.rows.length, sid: e.sid, kind: 'notice', ts, e, kindIcon: 'notice' });
+  } else if (e.ev === 'SessionStart') {
+    if (e.model) s.model = e.model;
+    s.rows.push({ id: 'ss' + s.rows.length, sid: e.sid, kind: 'session', ts, e, kindIcon: 'session' });
+  } else if (e.ev === 'SessionEnd') {
+    s.ended = true;
+    s.rows.push({ id: 'se' + s.rows.length, sid: e.sid, kind: 'session-end', ts, e, kindIcon: 'session' });
+  }
+}
+
+// Plan (ExitPlanMode): the hook writes the Markdown on PreToolUse and again on PostToolUse (= approved,
+// with the approved version, which you may have edited before approving).
+function notePlan(s, row, e, ts) {
+  let p = s.plans.find((x) => x.id === row.id);
+  if (!p) { p = { id: row.id, ts: row.ts, text: '', file: null, state: 'presented', decidedTs: null }; s.plans.push(p); }
+  if (e.plan) p.text = e.plan;
+  if (e.planFile) p.file = e.planFile;
+  if (e.ev === 'PostToolUse' && e.ok !== false) { p.state = 'approved'; p.decidedTs = ts; }
+  else if (e.ev === 'PostToolUseFailure') { p.state = 'failed'; p.decidedTs = ts; }
+}
+function planTitle(md) {
+  const m = /^\s*#{1,6}\s+(.+)$/m.exec(md || '');
+  const t = m ? m[1] : String(md || '').trim().split('\n')[0];
+  return plain(t).slice(0, 140);
+}
+
+function afterSuccess(s, row, e) {
+  // files touched
+  if (row.file && (row.tool === 'Read' || WRITE_TOOLS.has(row.tool))) {
+    const f = s.files.get(row.file) || { path: row.file, created: false, edits: 0, reads: 0, last: 0 };
+    if (row.tool === 'Read') { f.reads++; f.range = row.e.range || null; }
+    else { f.edits++; if (row.created) f.created = true; }
+    f.last = row.ts;
+    s.files.set(row.file, f);
+    if (current === s.sid && selFile === row.file && row.tool !== 'Read') { if (!selEdited) { selEdited = true; syncTabs(); } scheduleDiff(); }
+  }
+  // skill used: store it and tie it to the tasks in progress RIGHT NOW
+  if (row.tool === 'Skill' && e.target) {
+    s.skillsUsed.push({ name: e.target, ts: row.ts });
+    s.turnSkill = e.target;
+    for (const x of todoList(s)) if (x.status === 'in_progress') {
+      const k = taskKey(s, x);
+      if (!s.taskSkills.has(k)) s.taskSkills.set(k, new Set());
+      s.taskSkills.get(k).add(e.target);
+    }
+  }
+  // task list
+  const t = e.task || {};
+  if (row.tool === 'TodoWrite' && Array.isArray(e.todos)) {
+    s.todos = e.todos.map((x) => ({ subject: x.t, status: x.s, active: x.a }));
+    s.todoSrc = 'todo';
+  } else if (row.tool === 'TaskCreate') {
+    const id = t.id != null ? String(t.id) : String(++s.taskSeq);
+    s.taskSeq = Math.max(s.taskSeq, Number(id) || 0);
+    s.tasks.set(id, { id, subject: t.subject || null, status: 'pending', active: t.active });
+    s.todoSrc = 'task';
+  } else if (row.tool === 'TaskUpdate' && t.id != null) {
+    const k = s.tasks.get(String(t.id));
+    if (t.status === 'deleted') s.tasks.delete(String(t.id));
+    else if (k) { if (t.status) k.status = t.status; if (t.subject) k.subject = t.subject; if (t.active) k.active = t.active; }
+    else s.tasks.set(String(t.id), { id: String(t.id), subject: t.subject || '#' + t.id, status: t.status || 'pending', active: t.active });
+    s.todoSrc = 'task';
+  }
+}
+
+function taskKey(s, x) { return s.todoSrc === 'task' ? 'k:' + x.id : 't:' + x.subject; }
+function todoList(s) {
+  if (s.todoSrc === 'todo') return s.todos || [];
+  if (s.todoSrc === 'task') return [...s.tasks.values()].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+  return [];
+}
+
+// ---------- formatting ----------
+const pad = (n) => String(n).padStart(2, '0');
+function hhmmss(ts) { return dtf({ hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(ts)); }
+const hhmm = (ts) => dtf({ hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+function when(ts) {
+  const d = new Date(ts), now = new Date();
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' });
+  const day = d.toDateString() === now.toDateString() ? rtf.format(0, 'day')
+    : d.toDateString() === y.toDateString() ? rtf.format(-1, 'day')
+    : dtf({ day: '2-digit', month: '2-digit' }).format(d);
+  return `${day} ${hhmm(ts)}`;
+}
+function ago(ts) {
+  const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: 'always', style: 'short' });
+  const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (s < 60) return rtf.format(-s, 'second');
+  const m = Math.floor(s / 60);
+  if (m < 60) return rtf.format(-m, 'minute');
+  const h = Math.floor(m / 60);
+  if (h < 24) return rtf.format(-h, 'hour');
+  return rtf.format(-Math.floor(h / 24), 'day');
+}
+const modeLabel = (m) => (m && m !== 'default' && has('mode.' + m) ? t('mode.' + m) : null);
+
+function statusOf(s) {
+  const e = s.lastEv;
+  if (!e) return { cls: '', text: t('status.none') };
+  if (s.ended) return { cls: 'done', text: t('status.ended') };
+  if (e.ev === 'Stop') return { cls: 'done', text: t('status.yourTurn') };
+  if (e.ev === 'Notification' && (e.ntype === 'permission_prompt' || /permiss/i.test(e.msg || ''))) return { cls: 'waiting', text: t('status.permission') };
+  if (e.ev === 'Notification') return { cls: 'waiting', text: t('status.waiting') };
+  if (Date.now() - s.last < 120000) return { cls: 'working', text: t('status.working') };
+  return { cls: '', text: t('status.idle') };
+}
+
+function rel(s, p) {
+  const r = s.root;
+  if (r && p && (p === r || p.startsWith(r.replace(/\/$/, '') + '/'))) return p.slice(r.replace(/\/$/, '').length + 1);
+  return null;
+}
+function shortPath(s, p) { const r = rel(s, p); return r != null ? r : p; }
+
+// ---------- render ----------
+let raf = 0;
+function render() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderAll(); }); }
+
+function renderSessions() {
+  const list = [...S.values()].sort((a, b) => b.start - a.start);
+  const sel = $('session');
+  const html = list.map((s) => {
+    const live = statusOf(s).cls === 'working' ? ' ●' : '';
+    const label = [base(s.root || '?'), s.branch, when(s.start), s.entry && entryLabel(s.entry)].filter(Boolean).join(' · ');
+    return `<option value="${esc(s.sid)}"${s.sid === current ? ' selected' : ''} title="${esc([s.root, s.host].filter(Boolean).join(' · '))}">${esc(label)}${live}</option>`;
+  }).join('') || `<option value="">${esc(t('sessions.none'))}</option>`;
+  if (sel.innerHTML !== html) sel.innerHTML = html;
+}
+
+// CLAUDE_CODE_ENTRYPOINT values checked in Claude Code itself: "cli" in the interactive terminal,
+// "sdk-cli" in `claude -p`, "sdk-ts"/"sdk-py" from the Agent SDK, "claude-vscode" in the VS Code extension,
+// "claude-desktop" in the app, "claude-code-github-action" in the Action, "mcp" in `claude mcp serve`.
+// Anything else is shown raw (no invented label).
+const entryLabel = (v) => (has('entry.' + v) ? t('entry.' + v) : v);
+const sourceLabel = (v) => (has('source.' + v) ? t('source.' + v) : v);
+function dur(ms) {
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 1) return t('dur.lessThanMinute');
+  if (m < 60) return unit('minute', m);
+  const h = Math.floor(m / 60);
+  return h < 48 ? `${unit('hour', h)} ${unit('minute', m % 60)}` : unit('day', Math.floor(h / 24), 'long');
+}
+function renderWhere(s) {
+  $('where').hidden = !s;
+  if (!s) return;
+  const root = s.root || s.cwd || '';
+  $('whereName').textContent = base(root || '?');
+  $('wherePath').textContent = root || t('where.unknownFolder');
+  $('copyPath').dataset.copy = root;
+  const cwdDiff = s.cwd && s.root && s.cwd !== s.root;
+  $('whereCwd').hidden = !cwdDiff;
+  if (cwdDiff) $('whereCwd').textContent = t('where.runningIn', { path: s.cwd });
+  const raw = (label, v) => (label !== v ? ` <span class="raw">${esc(v)}</span>` : '');
+  const none = (k) => `<span class="empty">${esc(t(k))}</span>`;
+  const facts = [
+    ['where.machine', s.host ? esc(s.host) : none('where.notRecorded')],
+    ['where.branch', s.branch ? `<span class="mono">${esc(s.branch)}</span>` : none(s.host ? 'where.noGit' : 'where.notRecorded')],
+    ['where.openedBy', s.entry ? esc(entryLabel(s.entry)) + raw(entryLabel(s.entry), s.entry) : none('where.notRecorded')],
+    ['where.howStarted', s.source ? esc(sourceLabel(s.source)) + raw(sourceLabel(s.source), s.source) : none('where.noSessionStart')],
+    ['where.model', s.model ? `<span class="mono">${esc(s.model)}</span>` : none('where.notReported')],
+    ['where.mode', s.mode ? esc(modeLabel(s.mode) || s.mode) : '<span class="empty">—</span>'],
+    ['where.start', s.start ? esc(when(s.start)) : '—'],
+    ['where.duration', s.start ? `<span id="whereDur">${esc(dur((s.ended ? s.last : Date.now()) - s.start))}</span>${s.ended ? ` <span class="raw">${esc(t('where.ended'))}</span>` : ''}` : '—'],
+  ];
+  $('whereFacts').innerHTML = facts.map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>`).join('');
+}
+// Copy: navigator.clipboard only exists in a secure context (https/localhost); over the Tailscale IP
+// on plain http it falls back to execCommand.
+async function copyText(text, btn) {
+  let ok = false;
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch {}
+  if (!ok) {
+    const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch {}
+    t.remove();
+  }
+  if (btn) { const old = btn.dataset.label || btn.textContent; btn.dataset.label = old; btn.textContent = ok ? t('copy.done') : t('copy.manual'); setTimeout(() => { btn.textContent = old; }, 1600); }
+  return ok;
+}
+$('copyPath').onclick = (ev) => copyText(ev.currentTarget.dataset.copy || '', ev.currentTarget);
+
+function renderNow(s) {
+  const st = statusOf(s || {});
+  $('status').className = 'status ' + st.cls;
+  $('status').lastElementChild.textContent = st.text;
+  const mode = s && modeLabel(s.mode);
+  $('mode').hidden = !mode; $('mode').textContent = mode || '';
+  const st2 = s ? statusOf(s).cls : '';
+  const showSkill = s && s.turnSkill && (st2 === 'working' || st2 === 'waiting');
+  $('skillNow').hidden = !showSkill;
+  if (showSkill) $('skillNow').innerHTML = `${ico('skill')}${esc(t('now.usingSkill'))} <span class="mono">${esc(s.turnSkill)}</span>`;
+  $('prompt').innerHTML = s && s.prompt ? esc(s.prompt) : `<span class="empty">${esc(t('now.noPrompt'))}</span>`;
+  const warns = (s && insights.get(s.sid)?.warnings) || [];
+  $('skillWarns').hidden = !warns.length;
+  $('skillWarns').innerHTML = warns.map(warnChip).join('');
+
+  // tasks
+  const list = s ? todoList(s) : [];
+  if (!list.length) $('task').innerHTML = `<p class="empty">${esc(t('now.noTasks'))}</p>`;
+  else {
+    const cur = list.find((x) => x.status === 'in_progress');
+    const done = list.filter((x) => x.status === 'completed').length;
+    const pct = Math.round((done / list.length) * 100);
+    $('task').innerHTML =
+      `<p class="current-task">${cur ? `<mark>${esc(cur.active || cur.subject || t('task.untitled'))}</mark>` : done === list.length ? esc(t('now.allDone')) : `<span class="empty">${esc(t('now.noneInProgress'))}</span>`}</p>
+       <div class="progress"><div class="bar"><i style="width:${pct}%"></i></div><span>${done}/${list.length}</span></div>
+       <ul class="todos">${list.map((x) => `<li class="${esc(x.status)}"><span class="box">${x.status === 'completed' ? ico('check') : ''}</span><span>${esc(x.subject || t('task.untitled'))}${taskChips(s, x)}</span></li>`).join('')}</ul>`;
+  }
+
+  // last action
+  const r = s && s.lastAction;
+  if (!r) $('last').innerHTML = `<p class="empty">${esc(t('now.nothing'))}</p>`;
+  else {
+    const d = describe(r);
+    const tgt = d.cmd || (r.file ? shortPath(s, r.file) : d.tgt) || '';
+    const stateTxt = r.state === 'running' ? ` <span class="badge b-run">${esc(t('state.inProgress'))}</span>` : r.state === 'fail' ? ` <span class="badge b-fail">${esc(t('state.failed'))}</span>` : '';
+    $('last').innerHTML = `<div class="last-action"><span class="tile lg k-${r.kindIcon}">${ico(r.kindIcon)}</span>
+      <div class="what"><div class="verb">${esc(d.verb)}${stateTxt}</div>
+      ${tgt ? `<div class="target">${esc(tgt)}</div>` : ''}${d.desc && d.cmd ? `<div class="desc">${esc(d.desc)}</div>` : ''}
+      <span class="ago" id="ago" data-ts="${r.ts}">${ico('clock')}<span>${ago(r.ts)}</span></span></div></div>`;
+    tickAgo();
+  }
+}
+
+function tickAgo() {
+  const el = $('ago');
+  if (el) {
+    const ts = Number(el.dataset.ts);
+    el.lastElementChild.textContent = ago(ts);
+    el.classList.toggle('fresh', Date.now() - ts < 10000);
+  }
+  const s = S.get(current);
+  const wd = $('whereDur');
+  if (s && wd && !s.ended && s.start) { const t = dur(Date.now() - s.start); if (wd.textContent !== t) wd.textContent = t; }
+  if (s) { const st = statusOf(s); if (!$('status').classList.contains(st.cls || 'x') || $('status').lastElementChild.textContent !== st.text) { $('status').className = 'status ' + st.cls; $('status').lastElementChild.textContent = st.text; } }
+}
+setInterval(tickAgo, 1000);
+
+function renderFiles(s) {
+  const files = s ? [...s.files.values()] : [];
+  $('filesCount').textContent = files.length ? t('files.count', { n: files.length }) : '';
+  if (!files.length) { $('tree').innerHTML = `<li class="placeholder"><p>${esc(t('files.none'))}</p></li>`; return; }
+  const root = { dirs: new Map(), files: [] };
+  const outside = [];
+  for (const f of files) {
+    const r = rel(s, f.path);
+    if (r == null) { outside.push(f); continue; }
+    const parts = r.split('/');
+    let node = root;
+    for (const p of parts.slice(0, -1)) {
+      if (!node.dirs.has(p)) node.dirs.set(p, { dirs: new Map(), files: [] });
+      node = node.dirs.get(p);
+    }
+    node.files.push({ ...f, name: parts[parts.length - 1] });
+  }
+  const fileHtml = (f, out) => {
+    const b = fileBadges(f);
+    const sel = f.path === selFile ? ' sel' : '';
+    return `<li><button class="file${sel}${out ? ' outside' : ''}" data-path="${esc(f.path)}" title="${esc(f.path)}${out ? ' ' + esc(t('files.outsideTitle')) : ''}"${out ? ' aria-disabled="true"' : ''}>
+      <span class="name">${esc(out ? f.path : f.name)}</span><span class="badges">${b.join('')}</span></button></li>`;
+  };
+  // collapse folders with a single child (src/components/ui)
+  const walk = (node) => {
+    let h = '';
+    for (const [name, child] of [...node.dirs.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      let label = name, c = child;
+      while (c.files.length === 0 && c.dirs.size === 1) { const [n2, c2] = [...c.dirs.entries()][0]; label += '/' + n2; c = c2; }
+      h += `<li><div class="dir">${ico('folder')}${esc(label)}/</div><ul>${walk(c)}</ul></li>`;
+    }
+    for (const f of node.files.sort((a, b) => a.name.localeCompare(b.name))) h += fileHtml(f, false);
+    return h;
+  };
+  let html = walk(root);
+  if (outside.length) html += `<li><div class="dir">${ico('folder')}${esc(t('files.outsideProject'))}</div><ul>${outside.map((f) => fileHtml(f, true)).join('')}</ul></li>`;
+  $('tree').innerHTML = html;
+}
+
+function fileBadges(f) {
+  const b = [];
+  if (f.created) b.push(`<span class="badge b-created">${esc(t('badge.created'))}</span>`);
+  if (f.edits && !(f.created && f.edits === 1)) b.push(`<span class="badge b-edited">${esc(t('badge.edited'))}${f.edits > 1 ? ` <small>×${f.edits}</small>` : ''}</span>`);
+  if (f.reads) b.push(`<span class="badge b-read">${esc(t('badge.read'))}${f.reads > 1 ? ` <small>×${f.reads}</small>` : ''}</span>`);
+  return b;
+}
+
+function rowHtml(s, r) {
+  const tm = hhmmss(r.ts);
+  const sub = r.e.agent ? ` <span class="badge b-sub">${esc(t('badge.insideSubagent'))}${r.e.agent.type ? ' ' + esc(r.e.agent.type) : ''}</span>` : '';
+  if (r.kind === 'prompt') {
+    return `<li class="row kind-prompt"><span class="time">${tm}</span><span class="tile k-prompt">${ico('prompt')}</span>
+      <div><div class="main-line"><span class="verb">${esc(t('verb.youAsked'))}</span>${/^\/[A-Za-z0-9]/.test(r.e.prompt || '') ? `<span class="badge b-skill">${esc((r.e.prompt.match(/^\/[\w:.-]+/) || [''])[0])}</span>` : ''}</div><div class="ptext">${esc(r.e.prompt)}</div></div></li>`;
+  }
+  if (r.kind === 'stop' || r.kind === 'substop') {
+    const v = esc(r.kind === 'stop' ? t('verb.endedTurn') : t('verb.subagentDone'));
+    return `<li class="row kind-stop"><span class="time">${tm}</span><span class="tile k-${r.kind === 'stop' ? 'stop' : 'agent'}">${ico(r.kind === 'stop' ? 'stop' : 'agent')}</span>
+      <div><div class="main-line"><span class="verb">${v}</span>${r.kind === 'substop' && r.e.agent ? `<span class="meta">${esc(r.e.agent.type || '')}</span>` : ''}</div>${r.e.msg ? `<div class="desc clamp">“${esc(plain(r.e.msg))}”</div>` : ''}</div></li>`;
+  }
+  if (r.kind === 'notice') {
+    return `<li class="row kind-notice"><span class="time">${tm}</span><span class="tile k-notice">${ico('notice')}</span>
+      <div><div class="main-line"><span class="verb">${esc(t('verb.calledYou'))}</span></div><div class="desc">${esc(r.e.msg || '')}</div></div></li>`;
+  }
+  if (r.kind === 'session' || r.kind === 'session-end') {
+    const v = esc(t(r.kind === 'session' ? (r.e.source === 'resume' ? 'verb.sessionResumed' : r.e.source === 'compact' ? 'verb.sessionCompacted' : r.e.source === 'clear' ? 'verb.sessionCleared' : 'verb.sessionStarted') : 'verb.sessionEnded'));
+    return `<li class="row kind-session"><span class="time">${tm}</span><span class="tile k-session">${ico('session')}</span>
+      <div><div class="main-line"><span class="verb">${v}</span>${r.e.model ? `<span class="meta">${esc(r.e.model)}</span>` : ''}${s.root ? `<span class="meta mono">${esc(s.root)}</span>` : ''}</div></div></li>`;
+  }
+  const d = describe(r);
+  const cls = ['row', r.state === 'fail' ? 'fail' : '', r.state === 'running' ? 'running' : '', r.file && rel(s, r.file) != null ? 'clickable' : ''].join(' ');
+  const state = r.state === 'running' ? `<span class="badge b-run">${esc(t('state.running'))}</span>`
+    : r.state === 'noreturn' ? `<span class="badge" title="${esc(t('state.noReturn.title'))}">${esc(t('state.noReturn'))}</span>`
+    : r.state === 'fail' ? `<span class="badge b-fail">${esc(r.interrupted ? t('state.interrupted') : t('state.failed'))}${r.exit != null ? ' · exit ' + esc(r.exit) : ''}</span>` : '';
+  const ms = r.ms != null && r.ms >= 1000 ? `<span class="meta">${esc(unit('second', r.ms / 1000, 'narrow'))}</span>` : '';
+  const tgt = r.file ? shortPath(s, r.file) : d.tgt;
+  const textTgt = !r.file && d.cmd == null && /^(TaskCreate|TaskUpdate|TodoWrite|Agent|Task|WebSearch|Skill)$/.test(r.tool);
+  const skillPill = r.tool === 'Skill' ? '<span class="badge b-skill">skill</span>' : '';
+  const ins = insights.get(s.sid);
+  const tags = (ins && r.e.tid && ins.tags[r.e.tid]) || [];
+  const tagHtml = tags.map((g) => g.kind === 'ref'
+    ? `<span class="badge b-ref" title="${esc(t('tag.ref.title', { skill: g.skill }) + (g.cited ? t('tag.ref.titleCited') : ''))}">${esc(t('tag.ref', { skill: g.skill }))}</span>`
+    : `<span class="badge b-ref" title="${esc(t('tag.cited.title', { skill: g.skill }))}">${esc(t('tag.cited', { skill: g.skill }))}</span>`).join('');
+  let body = `<div class="main-line"><span class="verb">${esc(d.verb)}</span>${tgt ? `<span class="${textTgt ? 'tgt-text' : 'tgt'}">${esc(tgt)}</span>` : ''}${skillPill}${tagHtml}${state}${ms}${sub}</div>`;
+  const why = showWhy && ins && ins.why && r.e.tid ? ins.why[r.e.tid] : null;
+  if (why) body += whyRepeat.has(r.id) ? `<div class="why same">${esc(t('why.same'))}</div>` : `<div class="why">${esc(why)}</div>`;
+  if (d.cmd != null) body += `${d.desc ? `<div class="desc">${esc(d.desc)}</div>` : ''}<pre class="cmd">${esc(d.cmd)}</pre>`;
+  else if (d.desc) body += `<div class="desc">${esc(d.desc)}</div>`;
+  if (r.state === 'fail' && r.err) body += `<div class="err">${esc(r.err)}</div>`;
+  return `<li class="${cls}"${r.file ? ` data-path="${esc(r.file)}" data-rid="${esc(r.id)}"` : ''}><span class="time">${tm}</span><span class="tile k-${r.kindIcon}">${ico(r.kindIcon)}</span><div>${body}</div></li>`;
+}
+
+let whyRepeat = new Set();
+function renderTimeline(s) {
+  if (!s) {
+    $('timeline').innerHTML = `<li class="placeholder"><h3>${esc(t('tl.waitingTitle'))}</h3><p>${th('tl.waitingHtml')}</p></li>`;
+    $('tlCount').textContent = '';
+    return;
+  }
+  let rows = s.rows;
+  if (filters.reads) rows = rows.filter((r) => !(r.kind === 'tool' && READ_TOOLS.has(r.tool)));
+  if (filters.errors) rows = rows.filter((r) => r.state === 'fail');
+  const actions = s.rows.filter((r) => r.kind === 'tool');
+  const fails = actions.filter((r) => r.state === 'fail').length;
+  $('tlCount').textContent = t('tl.actions', { n: actions.length }) + (fails ? t('tl.withErrors', { n: fails }) : '');
+  // parallel calls share the same text: show it in full only on the first one
+  whyRepeat = new Set();
+  const ins = insights.get(s.sid);
+  if (showWhy && ins && ins.why) {
+    let prev = null;
+    for (const r of s.rows) {
+      if (r.kind !== 'tool' || r.e.agent) continue;
+      const w = r.e.tid ? ins.why[r.e.tid] : null;
+      if (w && w === prev) whyRepeat.add(r.id);
+      prev = w || null;
+    }
+  }
+  const shown = rows.slice(-limit).reverse();
+  let html = shown.map((r) => rowHtml(s, r)).join('');
+  if (!shown.length) html = `<li class="placeholder"><p>${esc(filters.errors ? t('tl.noErrors') : t('tl.nothing'))}</p></li>`;
+  if (rows.length > limit) html += `<li><button class="chip more" id="more">${esc(t('tl.showOlder', { n: rows.length - limit }))}</button></li>`;
+  $('timeline').innerHTML = html;
+}
+
+function renderAll() {
+  if (!ready) return;
+  renderSessions();
+  const s = S.get(current) || null;
+  if (current && !setupCache.has(current)) loadSetup();
+  if (tab === 'setup') { renderSetup(); return; }
+  if (tab === 'map') { renderMap(); return; }
+  renderWhere(s);
+  renderNow(s);
+  renderPlan(s);
+  renderFiles(s);
+  renderTimeline(s);
+}
+
+// ---------- diff ----------
+let diffTimer = 0;
+let selView = 'diff';    // 'content' | 'diff'
+let selRange = null;     // { offset, limit } of the Read that opened the file
+let selEdited = false;   // the file was edited/created in the session (shows the content/diff tabs)
+let mdMode = 'rendered'; // .md: 'rendered' | 'text'
+const isMd = (p) => /\.(md|markdown|mdx)$/i.test(p || '');
+function scheduleDiff() { clearTimeout(diffTimer); diffTimer = setTimeout(loadView, 500); }
+// view: 'content' (clicked a "read"/read-only file) or 'diff' (edit). range: portion read.
+function openFile(path, view = 'diff', range = null) {
+  selFile = path;
+  const s = S.get(current);
+  const f = s && s.files.get(path);
+  selEdited = !!(f && (f.edits || f.created));
+  selView = selEdited ? view : 'content';
+  selRange = range;
+  mdMode = range ? 'text' : 'rendered';
+  $('diffPanel').hidden = false;
+  $('main').classList.add('with-diff');
+  $('diffName').textContent = s ? shortPath(s, path) : path;
+  syncTabs();
+  render();
+  loadView();
+}
+const openDiff = (path) => openFile(path, 'diff');
+function syncTabs() {
+  $('panelTitle').textContent = selView === 'diff' ? t('viewer.diff') : t('viewer.file');
+  $('viewTabs').hidden = !selEdited;
+  for (const b of $('viewTabs').querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === selView));
+  $('mdTabs').hidden = !(selView === 'content' && isMd(selFile));
+  for (const b of $('mdTabs').querySelectorAll('[data-md]')) b.setAttribute('aria-pressed', String(b.dataset.md === mdMode));
+}
+$('viewTabs').onclick = (ev) => { const b = ev.target.closest('[data-view]'); if (!b || b.dataset.view === selView) return; selView = b.dataset.view; syncTabs(); loadView(); };
+$('mdTabs').onclick = (ev) => { const b = ev.target.closest('[data-md]'); if (!b || b.dataset.md === mdMode) return; mdMode = b.dataset.md; syncTabs(); loadView(); };
+function loadView() {
+  if (!selFile) return;
+  $('diffStats').innerHTML = '';
+  if (!$('diffBody').firstElementChild) $('diffBody').innerHTML = `<div class="diff-msg">${esc(t('viewer.loading'))}</div>`;
+  return selView === 'diff' ? loadDiff() : loadContent();
+}
+function closeDiff() { selFile = null; $('diffPanel').hidden = true; $('main').classList.remove('with-diff'); render(); }
+$('diffClose').onclick = closeDiff;
+
+async function loadContent() {
+  if (!selFile || !current) return;
+  const want = selFile, view = selView;
+  const body = $('diffBody');
+  try {
+    const res = await awFetch(`/file?session=${encodeURIComponent(current)}&file=${encodeURIComponent(want)}`);
+    const j = await res.json();
+    if (want !== selFile || view !== selView) return;
+    if (!res.ok) { body.innerHTML = `<div class="diff-msg">${esc(srvMsg(j))}</div>`; return; }
+    if (j.kind !== 'text') { body.innerHTML = `<div class="diff-msg">${esc(srvMsg(j, 'viewer.cannotShow'))}</div>`; return; }
+    const lines = j.content.split('\n');
+    if (lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+    let from = 0, to = -1;
+    if (selRange) {
+      from = Math.max(1, Number(selRange.offset) || 1);
+      to = selRange.limit ? from + Number(selRange.limit) - 1 : lines.length;
+    }
+    const meta = [`<span>${esc(fmtSize(j.size))}</span>`, `<span title="${esc(new Date(j.mtime).toLocaleString(LANG))}">${esc(t('viewer.modified', { ago: ago(Date.parse(j.mtime)) }))}</span>`, `<span>${esc(t('viewer.lines', { n: lines.length }))}</span>`];
+    if (selRange) meta.push(`<span class="badge b-read" id="rangeBadge">${esc(t('viewer.readLines', { from, to: Math.min(to, lines.length) }))}</span>`);
+    if (j.truncated) meta.push(`<span class="badge">${esc(t('viewer.truncated'))}</span>`);
+    let html;
+    if (mdMode === 'rendered' && isMd(want)) html = `<div class="md">${mdHtml(j.content)}</div>`;
+    else html = `<div class="src">${lines.map((l, i) => `<div class="sl${i + 1 >= from && i + 1 <= to ? ' hl' : ''}"><span class="n">${i + 1}</span><span class="c">${esc(l)}</span></div>`).join('')}</div>`;
+    body.innerHTML = `<div class="file-meta">${meta.join('')}</div>${html}`;
+    const first = body.querySelector('.sl.hl');
+    if (first) {
+      if (body.scrollHeight > body.clientHeight + 4) body.scrollTop = Math.max(0, first.offsetTop - 60);
+      else first.scrollIntoView({ block: 'center' });
+    } else body.scrollTop = 0;
+  } catch (err) {
+    body.innerHTML = `<div class="diff-msg">${esc(t('err.network', { msg: err.message }))}</div>`;
+  }
+}
+function fmtSize(n) { return n < 1024 ? unit('byte', n) : n < 1024 * 1024 ? unit('kilobyte', n / 1024) : unit('megabyte', n / 1048576); }
+
+// Simple, safe Markdown: escapes HTML first; headings, lists, quotes, code blocks, inline code,
+// bold/italic. Links become text (no <a>: nothing opens from here).
+function mdInline(t) {
+  const codes = [];
+  t = t.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  t = t.replace(/!?\[([^\]]*)\]\(([^)\s]*)[^)]*\)/g, (_, txt, u) => txt || u);
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>');
+  return t.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+function mdHtml(src) {
+  const lines = esc(src).split('\n');
+  const out = [];
+  let para = [], list = null, fence = null;
+  const flushPara = () => { if (para.length) out.push(`<p>${mdInline(para.join(' '))}</p>`); para = []; };
+  const flushList = () => { if (list) out.push(`<${list.tag}${list.start > 1 ? ` start="${list.start}"` : ''}>${list.items.map((x) => `<li>${mdInline(x)}</li>`).join('')}</${list.tag}>`); list = null; };
+  for (const l of lines) {
+    if (fence) { if (/^\s*(```|~~~)/.test(l)) { out.push(`<pre><code>${fence.join('\n')}</code></pre>`); fence = null; } else fence.push(l); continue; }
+    if (/^\s*(```|~~~)/.test(l)) { flushPara(); flushList(); fence = []; continue; }
+    let m;
+    if ((m = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(l))) { flushPara(); flushList(); out.push(`<h${m[1].length}>${mdInline(m[2])}</h${m[1].length}>`); continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { flushPara(); flushList(); out.push('<hr>'); continue; }
+    if ((m = /^\s*(?:[-*+]|(\d+)[.)])\s+(.*)$/.exec(l))) {
+      flushPara();
+      const tag = m[1] ? 'ol' : 'ul';
+      if (!list || list.tag !== tag) { flushList(); list = { tag, items: [], start: m[1] ? Number(m[1]) : 1 }; }
+      list.items.push(m[2].replace(/^\[( |x)\]\s+/i, (_, x) => (x.trim() ? '☑ ' : '☐ ')));
+      continue;
+    }
+    if ((m = /^&gt;\s?(.*)$/.exec(l))) { flushPara(); flushList(); out.push(`<blockquote>${mdInline(m[1])}</blockquote>`); continue; }
+    if (!l.trim()) { flushPara(); flushList(); continue; }
+    if (list && /^\s{2,}\S/.test(l)) { list.items[list.items.length - 1] += ' ' + l.trim(); continue; }
+    flushList(); para.push(l.trim());
+  }
+  if (fence) out.push(`<pre><code>${fence.join('\n')}</code></pre>`);
+  flushPara(); flushList();
+  return out.join('\n');
+}
+
+async function loadDiff() {
+  if (!selFile || !current) return;
+  const want = selFile;
+  try {
+    const res = await awFetch(`/diff?session=${encodeURIComponent(current)}&file=${encodeURIComponent(want)}`);
+    const j = await res.json();
+    if (want !== selFile || selView !== 'diff') return;
+    if (!res.ok) { $('diffBody').innerHTML = `<div class="diff-msg">${esc(srvMsg(j))}</div>`; return; }
+    if (!j.diff) { $('diffBody').innerHTML = `<div class="diff-msg">${esc(srvMsg(j, 'viewer.noDiff'))}</div>`; $('diffStats').innerHTML = ''; return; }
+    $('diffBody').innerHTML = diffHtml(j.diff, j.kind);
+  } catch (err) {
+    $('diffBody').innerHTML = `<div class="diff-msg">${esc(t('err.network', { msg: err.message }))}</div>`;
+  }
+}
+
+function diffHtml(text, kind) {
+  const lines = text.replace(/\n$/, '').split('\n');
+  let o = 0, n = 0, adds = 0, dels = 0, inHunk = false;
+  const out = [];
+  for (const l of lines) {
+    const h = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$/.exec(l);
+    if (h) { o = +h[1]; n = +h[2]; inHunk = true; out.push(`<div class="hunk">${esc(l)}</div>`); continue; }
+    if (!inHunk) { if (/^(diff --git|index |new file|deleted file|similarity|rename )/.test(l)) continue; if (/^(---|\+\+\+) /.test(l)) continue; out.push(`<div class="meta">${esc(l)}</div>`); continue; }
+    const c = l[0], rest = l.slice(1);
+    if (c === '+') { adds++; out.push(`<div class="ln add"><span class="n"></span><span class="n">${n++}</span><span class="s">+</span><span class="c">${esc(rest)}</span></div>`); }
+    else if (c === '-') { dels++; out.push(`<div class="ln del"><span class="n">${o++}</span><span class="n"></span><span class="s">−</span><span class="c">${esc(rest)}</span></div>`); }
+    else if (c === '\\') out.push(`<div class="meta">${esc(l)}</div>`);
+    else out.push(`<div class="ln"><span class="n">${o++}</span><span class="n">${n++}</span><span class="s"></span><span class="c">${esc(rest)}</span></div>`);
+  }
+  $('diffStats').innerHTML = `${kind === 'untracked' ? `<span class="badge b-created">${esc(t('badge.new'))}</span> ` : ''}<span class="a">+${adds}</span> <span class="d">−${dels}</span>`;
+  return `<div class="diff">${out.join('')}</div>`;
+}
+
+// ---------- interaction ----------
+$('session').onchange = (ev) => { current = ev.target.value; follow = false; $('follow').setAttribute('aria-pressed', 'false'); limit = 400; if (selFile) closeDiff(); scheduleInsights(0, true); if (tab === 'map') scheduleMap(0, true); render(); };
+$('follow').onclick = () => {
+  follow = !follow; $('follow').setAttribute('aria-pressed', String(follow));
+  if (follow) { const a = activeSession(); if (a && a !== current) { current = a; if (selFile) closeDiff(); } }
+  render();
+};
+$('fReads').onclick = () => { filters.reads = !filters.reads; $('fReads').setAttribute('aria-pressed', String(filters.reads)); render(); };
+$('fErrors').onclick = () => { filters.errors = !filters.errors; $('fErrors').setAttribute('aria-pressed', String(filters.errors)); render(); };
+$('fWhy').onclick = () => {
+  showWhy = !showWhy; $('fWhy').setAttribute('aria-pressed', String(showWhy));
+  try { localStorage.setItem('iw-why', showWhy ? '1' : '0'); } catch {}
+  if (showWhy) scheduleInsights(0, true); render();
+};
+$('tree').onclick = (ev) => {
+  const b = ev.target.closest('.file'); if (!b || b.classList.contains('outside')) return;
+  const f = S.get(current)?.files.get(b.dataset.path);
+  // edited → opens in the diff; read only → content, highlighting the last portion read
+  openFile(b.dataset.path, f && (f.edits || f.created) ? 'diff' : 'content', f && !(f.edits || f.created) ? f.range : null);
+};
+$('timeline').onclick = (ev) => {
+  if (ev.target.id === 'more') { limit += 400; render(); return; }
+  const r = ev.target.closest('.row.clickable'); if (!r) return;
+  const row = S.get(current)?.rows.find((x) => x.id === r.dataset.rid);
+  if (row && row.tool === 'Read') openFile(r.dataset.path, 'content', row.e.range || null);
+  else openFile(r.dataset.path, 'diff');
+};
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Escape' || $('editor').open) return;
+  if (selFile) closeDiff();
+  else if (tab === 'map' && mapSel) { mapSel = null; render(); }
+});
+
+function activeSession() { let best = null; for (const s of S.values()) if (!best || s.last > best.last) best = s; return best && best.sid; }
+
+// ---------- text ----------
+const plain = (t) => String(t || '').replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/\s*\n\s*/g, ' ');
+const STOP = new Set(('para pelo pela pelos pelas com sem uma umas uns que quando como mais menos sobre entre depois antes isso isto esta este essa esse estas estes '
+  + 'nosso nossa voce você seu sua dele dela onde qual quais cada todo toda todos todas fazer feito usar use usa usado '
+  + 'the and for with from into that this when then your using also each file files make made will have what which there their '
+  + 'skill skills claude agent agente projeto project').split(' '));
+function words(t) {
+  const out = new Set();
+  for (let w of String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/)) {
+    if (w.length < 4 || STOP.has(w)) continue;
+    w = w.replace(/s$/, ''); if (w.length > 4) w = w.replace(/[aeo]$/, '');
+    if (w.length >= 4) out.add(w);
+  }
+  return out;
+}
+// Honest suggestion: only word overlap between the task and the skill description.
+function suggestFor(subject) {
+  const setup = setupCache.get(current);
+  if (!setup) return [];
+  const tw = words(subject || '');
+  if (!tw.size) return [];
+  return setup.skills.filter((k) => k.modelInvocable).map((k) => {
+    let score = 0; for (const w of words(k.name.replace(/-/g, ' ') + ' ' + k.description)) if (tw.has(w)) score++;
+    return { name: k.name, score };
+  }).filter((x) => x.score >= 1).sort((a, b) => b.score - a.score).slice(0, 2);
+}
+function taskChips(s, x) {
+  const used = s.taskSkills.get(taskKey(s, x));
+  if (used && used.size) {
+    const warns = insights.get(s.sid)?.warnings || [];
+    return `<span class="tchips">${[...used].map((n) => `<span class="badge b-skill" title="${esc(t('chip.usedSkill.title'))}">${esc(t('chip.usedSkill', { name: n }))}</span>${warns.filter((w) => w.skill === n).map(warnChip).join('')}`).join('')}</span>`;
+  }
+  if (x.status === 'pending') {
+    const sg = suggestFor(x.subject);
+    if (sg.length) return `<span class="tchips">${sg.map((k) => `<span class="badge b-suggest" title="${esc(t('chip.suggestion.title'))}">${esc(t('chip.suggestion', { name: k.name }))}</span>`).join('')}</span>`;
+  }
+  return '';
+}
+
+// ---------- server insights: whys, skill references, plan vs execution ----------
+const insights = new Map(); // sid -> /api/insights response
+let showWhy = true;
+try { showWhy = localStorage.getItem('iw-why') !== '0'; } catch {}
+$('fWhy').setAttribute('aria-pressed', String(showWhy));
+let insTimer = 0, insBusy = false, insAgain = false;
+// At most one request per ~1 s while events arrive (the server reads the transcript only from where it stopped).
+function scheduleInsights(delay = 1000, now = false) {
+  if (now) { clearTimeout(insTimer); insTimer = 0; }
+  if (!insTimer) insTimer = setTimeout(() => { insTimer = 0; loadInsights(); }, delay);
+}
+async function loadInsights() {
+  const sid = current;
+  if (!sid || !ready) return;
+  if (insBusy) { insAgain = true; return; }
+  insBusy = true;
+  try {
+    const r = await awFetch(`/api/insights?session=${encodeURIComponent(sid)}${showWhy ? '&why=1' : ''}`);
+    if (r.ok) { insights.set(sid, await r.json()); render(); }
+  } catch {}
+  insBusy = false;
+  if (insAgain) { insAgain = false; scheduleInsights(300); }
+}
+function warnChip(w) {
+  return `<span class="badge b-warn" title="${esc(t('warn.notOpened.title', { skill: w.skill, abs: w.abs }))}">${th('warn.notOpened', { skill: w.skill, ref: w.ref })}</span>`;
+}
+
+const PLAN_STATE = {
+  approved: (p) => `<span class="pill ok" title="${esc(t('plan.approved.title'))}">${esc(t('plan.approvedAt', { time: hhmm(p.decidedTs || p.ts) }))}</span>`,
+  presented: () => `<span class="pill info">${esc(t('plan.waiting'))}</span>`,
+  rejected: () => `<span class="pill no" title="${esc(t('plan.rejected.title'))}">${esc(t('plan.rejected'))}</span>`,
+  failed: () => `<span class="pill no">${esc(t('plan.failed'))}</span>`,
+};
+const ST_BADGE = { created: 'b-created', edited: 'b-edited', read: 'b-read', untouched: 'b-miss' };
+const stLabel = (st) => (has('plan.st.' + st) ? t('plan.st.' + st) : st);
+function renderPlan(s) {
+  const plans = s ? s.plans.filter((p) => p.text) : [];
+  $('planCard').hidden = !plans.length;
+  if (!plans.length) return;
+  const p = plans[plans.length - 1];
+  $('planWhen').textContent = t('plan.presentedAt', { time: hhmm(p.ts) });
+  $('planState').innerHTML = PLAN_STATE[p.state](p);
+  $('planCount').textContent = plans.length > 1 ? t('plan.many', { n: plans.length }) : '';
+  const key = `${s.sid}:${p.id}:${p.text.length}:${LANG}`;
+  if ($('planBody').dataset.key !== key) {
+    $('planBody').dataset.key = key;
+    $('planBody').innerHTML = mdHtml(p.text);
+    $('planSummary').textContent = planTitle(p.text) || t('plan.text');
+    $('planSummary').title = p.file ? t('plan.file', { file: p.file }) : '';
+  }
+  const ins = insights.get(s.sid);
+  const c = ins && (ins.plans || []).find((x) => x.tid === p.id);
+  $('planCmp').innerHTML = cmpHtml(c && c.cmp, p);
+}
+function cmpHtml(c, p) {
+  const head = `<h3>${esc(t('plan.cmpTitle'))} <span class="badge b-suggest">${esc(t('badge.heuristic'))}</span></h3>
+    <p class="note">${esc(t('plan.cmpNote', { time: hhmm(p.ts) }))}</p>`;
+  const empty = (k) => `<p class="empty" style="margin:0">${esc(t(k))}</p>`;
+  if (!c) return head + empty('plan.calculating');
+  const files = c.files.length ? `<ul>${c.files.map((f) => `<li><span class="badge ${ST_BADGE[f.status] || ''}">${esc(stLabel(f.status))}</span><code>${esc(f.ref)}</code>${f.file && f.file !== f.ref ? `<span class="meta">→ ${esc(f.file)}</span>` : ''}</li>`).join('')}</ul>` : empty('plan.noFiles');
+  const extra = c.extra.length ? `<ul>${c.extra.map((f) => `<li><span class="badge b-extra">${esc(stLabel(f.status))}</span><code>${esc(f.file)}</code></li>`).join('')}</ul>` : empty(p.state === 'approved' ? 'plan.noExtraApproved' : 'plan.noExtra');
+  const cmds = c.commands.length ? `<ul>${c.commands.map((x) => `<li><span class="badge ${x.ran ? 'b-created' : 'b-miss'}">${esc(x.ran ? t('plan.ran') : t('plan.didNotRun'))}</span><code>${esc(x.cmd)}</code>${x.as ? `<span class="meta" title="${esc(x.as)}">${esc(t('plan.as', { cmd: x.as.slice(0, 60) }))}</span>` : ''}</li>`).join('')}</ul>` : empty('plan.noCommands');
+  return head + `<div class="cols"><div><p class="eyebrow">${esc(t('plan.files'))}</p>${files}</div><div><p class="eyebrow">${esc(t('plan.extra'))}</p>${extra}</div><div><p class="eyebrow">${esc(t('plan.commands'))}</p>${cmds}</div></div>`;
+}
+
+// ---------- tabs ----------
+let tab = 'live';
+function setTab(t) {
+  tab = t;
+  $('tabLive').setAttribute('aria-selected', String(t === 'live'));
+  $('tabMap').setAttribute('aria-selected', String(t === 'map'));
+  $('tabSetup').setAttribute('aria-selected', String(t === 'setup'));
+  $('liveView').hidden = t !== 'live';
+  $('mapView').hidden = t !== 'map';
+  $('setupView').hidden = t !== 'setup';
+  // there is a single content/diff panel: it lives in the open tab
+  if (t === 'map') $('mapSide').prepend($('diffPanel'));
+  else if ($('diffPanel').parentNode !== $('main')) $('main').appendChild($('diffPanel'));
+  if (t === 'setup') loadSetup(true);
+  if (t === 'map') scheduleMap(0, true);
+  render();
+}
+$('tabLive').onclick = () => setTab('live');
+$('tabMap').onclick = () => setTab('map');
+$('tabSetup').onclick = () => setTab('setup');
+
+// ---------- setup ----------
+const TOKEN = document.querySelector('meta[name="iw-token"]').content;
+const setupCache = new Map();
+let setupLoading = null, setupFor = null;
+async function loadSetup(force) {
+  const sid = current;
+  if (!sid) return;
+  if (!force && setupCache.has(sid)) return;
+  if (setupLoading && setupFor === sid) return setupLoading;
+  setupFor = sid;
+  setupLoading = (async () => {
+    try {
+      const r = await awFetch(`/api/setup?session=${encodeURIComponent(sid)}`);
+      if (r.ok) setupCache.set(sid, await r.json());
+    } catch {}
+    setupLoading = null;
+    render();
+  })();
+  return setupLoading;
+}
+setInterval(() => { if (current) loadSetup(true); }, 30000);
+
+function skillUsage() {
+  const n = new Map();
+  const bump = (k) => n.set(k, (n.get(k) || 0) + 1);
+  for (const s of S.values()) {
+    for (const u of s.skillsUsed) { bump(u.name); if (u.name.includes(':')) bump(u.name.split(':').pop()); }
+    for (const u of s.slashUsed) bump(u);
+  }
+  return n;
+}
+
+const scopeLabel = (sc) => t('scope.' + sc);
+function renderSetup() {
+  const s = S.get(current);
+  const d = setupCache.get(current);
+  if (!s) { $('setupPath').textContent = t('sessions.none'); $('skillsList').innerHTML = ''; return; }
+  $('setupPath').textContent = s.root || '';
+  if (d && d.home) HOME_HINT = d.home;
+  const projRoot = (d && d.root) || s.root || t('setup.projectPlaceholder');
+  $('setupExplain').innerHTML = th('setup.explainHtml', { root: projRoot, home: tildeHome(d ? d.claudeHome : '~/.claude') });
+  if (!d) { $('skillsList').innerHTML = `<p class="note">${esc(t('viewer.loading'))}</p>`; return; }
+  const usage = skillUsage();
+  const proj = d.skills.filter((k) => k.scope === 'project');
+  const mem = d.memory.filter((m) => m.scope === 'project' && m.exists);
+  const hooksTotal = d.hooks.reduce((a, h) => a + h.events.length, 0);
+  $('setupSum').innerHTML = [
+    `<span class="pill ${proj.length ? 'ok' : 'no'}">${esc(t('setup.projSkills', { n: proj.length }))}</span>`,
+    `<span class="pill info">${esc(t('setup.userSkills', { n: d.skills.length - proj.length }))}</span>`,
+    `<span class="pill ${mem.length ? 'ok' : 'no'}">${mem.length ? mem.map((m) => esc(m.label)).join(' + ') : esc(t('setup.noMemory'))}</span>`,
+    `<span class="pill">${esc(t('setup.subagentsN', { n: d.agents.length }))}</span>`,
+    `<span class="pill">${esc(t('setup.hookEvents', { n: hooksTotal }))}</span>`,
+  ].join('');
+
+  $('skillsCount').textContent = d.skills.length ? `${d.skills.length}` : '';
+  $('skillsList').innerHTML = d.skills.length ? d.skills.map((k) => {
+    const u = usage.get(k.name) || (k.dir !== k.name ? usage.get(k.dir) : 0) || 0;
+    return `<div class="skill"><span class="tile k-skill">${ico('skill')}</span>
+      <div><h3>${esc(k.name)} <span class="badge ${k.scope === 'project' ? 'scope-p' : 'scope-u'}">${esc(scopeLabel(k.scope))}</span>${k.modelInvocable ? '' : `<span class="badge" title="${esc(t('skill.manualOnly.title'))}">${esc(t('skill.manualOnly'))}</span>`}${k.editable ? '' : `<span class="badge" title="${esc(t('skill.readOnly.title'))}">${esc(t('skill.readOnly'))}</span>`}</h3>
+        <p class="why"><b>${esc(t('skill.whatFor'))}</b>${k.description ? esc(k.description) : `<span class="empty">${esc(t('skill.noDescription'))}</span>`}</p>
+        <div class="sp" title="${esc(k.path)}">${ico('folder')}${esc(skillRel(d, k))}</div></div>
+      <div style="display:grid;gap:8px;justify-items:end"><span class="used ${u ? '' : 'zero'}">${esc(u ? t('skill.used', { n: u }) : t('skill.neverUsed'))}</span>
+        <button class="btn-txt" data-open="${esc(k.id)}">${esc(k.editable ? t('skill.openEdit') : t('skill.view'))}</button></div></div>`;
+  }).join('') : `<p class="note">${th('skill.noneHtml', { home: d.claudeHome })}</p>`;
+
+  // suggestions: shown by themselves when the project has no skills
+  const showSugs = !proj.length || sugsOpen;
+  $('sugsCard').hidden = !showSugs;
+  $('sugsToggle').hidden = !proj.length;
+  $('showSugs').hidden = !proj.length;
+  $('showSugs').setAttribute('aria-pressed', String(sugsOpen));
+  if (showSugs) {
+    const have = new Set(d.skills.map((k) => k.dir));
+    $('sugs').innerHTML = STARTERS.map((name) => `<div class="sug"><h4>${esc(name)}</h4><p>${esc(t(`starter.${name}.why`))}</p>
+      ${have.has(name) ? `<span class="badge b-created">${esc(t('starter.exists'))}</span>` : `<button class="btn-txt" data-starter="${esc(name)}">${esc(t('starter.create'))}</button>`}</div>`).join('');
+  }
+
+  // memory
+  $('memory').innerHTML = `<p class="note mem-hint" style="padding:0 0 10px">${th('memory.hintHtml')}</p>`
+    + d.memory.map((m) => `<div class="mem" style="margin-bottom:12px">
+    <div class="mem-head"><b class="mono">${esc(m.label)}</b>${m.exists ? `<span class="badge b-created">${esc(t('memory.exists'))}</span><span class="used">${esc(t('memory.size', { lines: m.lines, size: fmtSize(m.size) }))}</span>` : `<span class="badge">${esc(t('memory.missing'))}</span>`}</div>
+    ${m.exists && m.head ? `<pre>${esc(m.head)}</pre>` : ''}</div>`).join('')
+    + (!mem.length ? `<div class="sug" style="margin-top:4px"><h4>${esc(t('memory.startTitle'))}</h4><p>${esc(t('memory.startText'))}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-txt" data-mem="AGENTS.md">${esc(t('memory.create', { file: 'AGENTS.md' }))}</button><button class="btn-txt" data-mem="CLAUDE.md">${esc(t('memory.create', { file: 'CLAUDE.md' }))}</button></div></div>` : '');
+
+  // subagents
+  $('agentsCount').textContent = d.agents.length ? String(d.agents.length) : '';
+  $('agents').innerHTML = d.agents.length ? `<ul class="mini">${d.agents.map((a) => `<li><span class="nm">${esc(a.name)}</span> <span class="badge ${a.scope === 'project' ? 'scope-p' : 'scope-u'}">${esc(scopeLabel(a.scope))}</span><div class="ds">${esc(a.description)}</div></li>`).join('')}</ul>`
+    : `<p class="empty" style="margin:0">${esc(t('agents.none'))}</p>`;
+
+  // hooks (event names only)
+  $('hooks').innerHTML = `<ul class="mini">${d.hooks.map((h) => `<li><b class="mono">${esc(h.label)}</b> ${!h.exists ? `<span class="badge">${esc(t('memory.missing'))}</span>` : h.invalid ? `<span class="badge b-fail">${esc(t('hooks.invalid'))}</span>` : ''}
+    ${h.events.length ? `<div class="hk">${h.events.map((e) => `<span class="badge${e.ours === e.total ? ' ours' : ''}" title="${esc(t('hooks.count', { total: e.total }) + (e.ours ? t('hooks.ours', { ours: e.ours, app: APP_NAME }) : ''))}">${esc(e.event)}${e.total > 1 ? ' ×' + e.total : ''}</span>`).join('')}</div>` : h.exists ? `<div class="ds">${esc(t('hooks.none'))}</div>` : ''}</li>`).join('')}</ul>
+    <p class="note" style="padding:6px 0 0">${esc(t('hooks.note', { app: APP_NAME }))}</p>`;
+
+  $('commandsCard').hidden = !d.commands.length;
+  $('commands').innerHTML = `<ul class="mini">${d.commands.map((c) => `<li><span class="nm mono">/${esc(c.name)}</span><div class="ds">${esc(c.description)}</div></li>`).join('')}</ul>`;
+}
+// skill path relative to the project root (or ~/.claude/… for user skills); the full one goes in the title
+function tildeHome(p) { return HOME_HINT && p && p.startsWith(HOME_HINT + '/') ? '~' + p.slice(HOME_HINT.length) : p; }
+let HOME_HINT = null;
+function skillRel(d, k) {
+  if (k.scope === 'project' && d.root && k.path.startsWith(d.root + '/')) return k.path.slice(d.root.length + 1);
+  if (k.path.startsWith(d.claudeHome + '/')) return tildeHome(d.claudeHome) + k.path.slice(d.claudeHome.length);
+  return k.path;
+}
+let sugsOpen = false;
+$('sugsToggle').onclick = () => { sugsOpen = false; render(); };
+
+$('setupView').addEventListener('click', (ev) => {
+  const o = ev.target.closest('[data-open]'); if (o) return openSkill(o.dataset.open);
+  const st = ev.target.closest('[data-starter]'); if (st) { const name = st.dataset.starter; return openNew(name, t(`starter.${name}.body`)); }
+  const m = ev.target.closest('[data-mem]'); if (m) return openMemory(m.dataset.mem);
+});
+$('newSkill').onclick = () => openNew('', t('tpl.blankSkill'));
+$('showSugs').onclick = () => { sugsOpen = !sugsOpen; render(); };
+
+// ---------- editor ----------
+const ed = { mode: null, id: null, file: null };
+function edMsg(t, cls = '') { $('edMsg').textContent = t; $('edMsg').className = 'ed-msg ' + cls; }
+function showEditor() { $('edConfirm').hidden = true; $('edDone').hidden = true; if (!$('editor').open) $('editor').showModal(); }
+// Exact absolute path a "create" will write (same rule as the server: session root).
+function destPath() {
+  const s = S.get(current); const d = setupCache.get(current);
+  const root = (d && d.root) || (s && s.root) || '';
+  if (ed.mode === 'new') return `${root}/.claude/skills/${$('edName').value.trim() || t('ed.namePlaceholder')}/SKILL.md`;
+  if (ed.mode === 'memory') return `${root}/${ed.file}`;
+  if (ed.mode === 'map') return (mapData && mapData.target) || `${root}/system-map.json`;
+  return '';
+}
+async function openSkill(id) {
+  Object.assign(ed, { mode: 'edit', id, file: null });
+  $('edTitle').textContent = t('ed.skill'); $('edNameRow').hidden = true; $('edText').value = ''; edMsg(t('viewer.loading'));
+  $('edSave').disabled = true; showEditor();
+  try {
+    const r = await awFetch(`/api/skill?session=${encodeURIComponent(current)}&id=${encodeURIComponent(id)}`);
+    const j = await r.json();
+    if (!r.ok) return edMsg(srvMsg(j), 'err');
+    $('edTitle').textContent = id.split('/').pop(); $('edPath').textContent = j.path; $('edText').value = j.content;
+    $('edSave').disabled = !j.editable;
+    edMsg(j.editable ? t('ed.bakNote') : t('ed.symlinkNote'));
+  } catch (e) { edMsg(e.message, 'err'); }
+}
+function openNew(name, body) {
+  const s = S.get(current);
+  Object.assign(ed, { mode: 'new', id: null, file: null });
+  $('edTitle').textContent = t('ed.newSkill'); $('edNameRow').hidden = false; $('edName').value = name;
+  $('edNameHint').textContent = s && s.root ? `→ ${s.root}/.claude/skills/${t('ed.namePlaceholder')}/SKILL.md` : '';
+  $('edPath').textContent = ''; $('edText').value = body.replace(/__NAME__/g, name || t('ed.defaultName'));
+  $('edSave').disabled = false; edMsg(t('ed.nothingUntilSave')); showEditor();
+  if (!name) setTimeout(() => $('edName').focus(), 30);
+}
+function openMemory(file) {
+  Object.assign(ed, { mode: 'memory', id: null, file });
+  const s = S.get(current);
+  $('edTitle').textContent = file; $('edNameRow').hidden = true; $('edPath').textContent = s ? `${s.root}/${file}` : '';
+  $('edText').value = file === 'CLAUDE.md' ? t('tpl.claudeMd') : t('tpl.agentsMd');
+  $('edSave').disabled = false; edMsg(t('ed.adjustMemory')); showEditor();
+}
+$('edName').addEventListener('input', () => {
+  const v = $('edName').value.trim();
+  const txt = $('edText').value.replace(/^(---\s*\nname:\s*).*$/m, `$1${v || t('ed.defaultName')}`);
+  if (txt !== $('edText').value) $('edText').value = txt;
+});
+$('edCancel').onclick = () => $('editor').close();
+async function post(path, body) {
+  const r = await awFetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Inkwatch-Token': TOKEN }, body: JSON.stringify({ session: current, ...body }) });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error(j.code || j.error ? srvMsg(j) : t('err.status', { status: r.status }));
+  return j;
+}
+$('edSave').onclick = () => {
+  // create: first show the exact destination and ask for confirmation
+  if (ed.mode === 'new' || ed.mode === 'memory' || ed.mode === 'map') {
+    if (ed.mode === 'new' && !/^[a-z0-9][a-z0-9-]{0,63}$/.test($('edName').value.trim())) return edMsg(t('ed.badName'), 'err');
+    if (ed.mode === 'map') { try { JSON.parse($('edText').value); } catch (e) { return edMsg(t('ed.badJson', { msg: e.message }), 'err'); } }
+    $('edDest').textContent = destPath();
+    $('edConfirm').hidden = false; $('edDone').hidden = true;
+    edMsg(t('ed.checkDest'));
+    $('edConfirmYes').focus();
+    return;
+  }
+  doSave();
+};
+$('edBack').onclick = () => { $('edConfirm').hidden = true; edMsg(t('ed.nothingWritten')); };
+$('edConfirmYes').onclick = () => { $('edConfirm').hidden = true; doSave(); };
+$('edCopy').onclick = (ev) => copyText($('edDonePath').textContent, ev.currentTarget);
+function showDone(p) { $('edDonePath').textContent = p; $('edDone').hidden = false; }
+async function doSave() {
+  $('edSave').disabled = true; edMsg(t('ed.saving'));
+  try {
+    if (ed.mode === 'edit') {
+      const j = await post('/api/skill/save', { id: ed.id, content: $('edText').value });
+      edMsg(t('ed.saved', { file: j.backup.split('/').pop() }), 'ok');
+    } else if (ed.mode === 'new') {
+      const name = $('edName').value.trim();
+      const j = await post('/api/skill/new', { name, content: $('edText').value });
+      Object.assign(ed, { mode: 'edit', id: j.id }); $('edNameRow').hidden = true; $('edTitle').textContent = name; $('edPath').textContent = j.path;
+      edMsg(t('ed.skillCreated'), 'ok');
+      showDone(j.path);
+    } else if (ed.mode === 'memory') {
+      const j = await post('/api/memory/new', { file: ed.file, content: $('edText').value });
+      edMsg(t('ed.created'), 'ok'); ed.mode = 'done'; showDone(j.path);
+    } else if (ed.mode === 'map') {
+      const j = await post('/api/map/new', { content: $('edText').value });
+      edMsg(t('ed.mapCreated'), 'ok'); ed.mode = 'done'; showDone(j.path);
+      mapView.fitted = null; scheduleMap(0, true);
+    }
+    await loadSetup(true);
+  } catch (e) { edMsg(e.message, 'err'); }
+  $('edSave').disabled = ed.mode === 'done';
+}
+
+// ---------- templates (official SKILL.md format: frontmatter name + description, then instructions) ----------
+// The texts live in the locale files (tpl.*, starter.<name>.why / .body); names stay the same in every language.
+const STARTERS = ['bug-triage', 'integrate-endpoint', 'analytics-contract', 'feature-flag-change', 'pr-self-review', 'tests-first'];
+
+// ---------- map ----------
+// Data from /api/map (the server reads system-map.json, validates it, computes the layout and what the
+// session did in each service). Here we only draw: SVG with pan/zoom, the service panel and, on narrow screens, a list.
+const KINDS = ['frontend', 'backend', 'worker', 'external', 'infra', 'data'];
+const LINK_TYPES = ['http', 'event', 'queue', 'nginx', 'db', 'cms', 'other'];
+const kindLabel = (k) => (has('kind.' + k) ? t('kind.' + k) : k);
+const linkLabel = (k) => (has('link.' + k) ? t('link.' + k) : k);
+const ASYNC = new Set(['event', 'queue']);
+let mapData = null, mapText = '', mapFor = null, mapSel = null, mapTrail = false;
+try { mapTrail = localStorage.getItem('iw-map-trail') === '1'; } catch {}
+$('mapTrail').setAttribute('aria-pressed', String(mapTrail));
+const mapView = { x: 0, y: 0, k: 1, fitted: null, built: '', touched: false };
+let mapTimer = 0, mapBusy = false, mapAgain = false;
+function scheduleMap(delay = 1000, now = false) {
+  if (now) { clearTimeout(mapTimer); mapTimer = 0; }
+  if (!mapTimer) mapTimer = setTimeout(() => { mapTimer = 0; loadMap(); }, delay);
+}
+async function loadMap() {
+  const sid = current;
+  if (!sid || !ready) return;
+  if (mapBusy) { mapAgain = true; return; }
+  mapBusy = true;
+  try {
+    const r = await awFetch(`/api/map?session=${encodeURIComponent(sid)}`);
+    const text = await r.text();
+    if (sid === current && (text !== mapText || mapFor !== sid)) {
+      if (mapFor !== sid) { mapSel = null; mapView.fitted = null; }
+      mapFor = sid; mapText = text;
+      try { mapData = r.ok ? JSON.parse(text) : { error: srvMsg(JSON.parse(text)) }; } catch { mapData = { error: t('err.status', { status: r.status }) }; }
+      render();
+    }
+  } catch {}
+  mapBusy = false;
+  if (mapAgain) { mapAgain = false; scheduleMap(300); }
+}
+setInterval(() => { if (tab === 'map' && current) scheduleMap(0); }, 15000);
+
+const svcById = () => new Map(((mapData && mapData.services) || []).map((x) => [x.id, x]));
+function counters(o) {
+  if (!o) return '';
+  const p = [];
+  if (o.reads) p.push(t('cnt.read', { n: o.reads }));
+  if (o.edits) p.push(t('cnt.edited', { n: o.edits }));
+  if (o.bash && !p.length) p.push(t('cnt.commands', { n: o.bash }));
+  return p.join(' · ');
+}
+const clip = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+const clipStart = (t, n) => (t.length > n ? '…' + t.slice(t.length - n + 1) : t);
+function pathsLabel(x) { const p = x.paths || []; return p.length ? p[0] + (p.length > 1 ? ` +${p.length - 1}` : '') : ''; }
+
+function renderMap() {
+  const s = S.get(current);
+  const d = mapFor === current ? mapData : null;
+  const grid = $('mapGrid');
+  for (const id of ['mapErrors', 'mapDrift', 'mapCreate']) $(id).hidden = true;
+  if (!s) { $('mapPath').textContent = t('sessions.none'); $('mapSum').innerHTML = ''; $('mapExplain').textContent = ''; mapEmpty(t('map.waiting')); return; }
+  if (!d) { $('mapPath').textContent = s.root || ''; mapEmpty(t('viewer.loading')); return; }
+  if (d.error || d.mode === 'none') { mapEmpty(d.error || t('map.noRoot')); return; }
+  $('mapTitle').textContent = d.mode === 'map' ? (d.name || t('map.title')) : t('map.titleNoFile');
+  $('mapPath').textContent = d.mode === 'map' ? d.file + (d.up ? ` · ${t(d.up === 1 ? 'map.up1' : 'map.up2')}` : '') : d.root;
+  const ov = d.overlay || { nodes: {}, path: [] };
+  const active = Object.keys(ov.nodes).length;
+  $('mapSum').innerHTML = [
+    `<span class="pill ${d.mode === 'map' ? 'ok' : 'no'}">${d.mode === 'map' ? 'system-map.json' : esc(t('map.noMapFolders'))}</span>`,
+    `<span class="pill info">${esc(t('map.services', { n: d.services.length }))}</span>`,
+    d.mode === 'map' ? `<span class="pill">${esc(t('map.links', { n: d.links.length }))}</span>` : '',
+    `<span class="pill${active ? ' ok' : ''}">${esc(active ? t('map.agentVisited', { n: active }) : t('map.noActivity'))}</span>`,
+    d.errors && d.errors.length ? `<span class="pill no">${esc(t('map.errorsPill', { n: d.errors.length }))}</span>` : '',
+    driftCount(d) ? `<button class="pill drift-pill" id="mapDriftJump" title="${esc(t('map.driftPill.title'))}">${esc(t('map.driftPill', { n: driftCount(d) }))}</button>` : '',
+  ].join('');
+  $('mapExplain').innerHTML = d.mode === 'map' ? th('map.explainHtml') : th('map.explainFallbackHtml', { root: d.root });
+  $('mapTrail').disabled = !ov.path.length;
+  renderMapErrors(d); renderMapDrift(d); renderMapCreate(d);
+  const showSide = !!mapSel || !!selFile;
+  grid.classList.toggle('with-side', showSide);
+  if (mapSel && !svcById().has(mapSel)) mapSel = null;
+  const key = `${mapText.length}:${mapText.slice(-400)}|${mapSel}|${mapTrail}|${statusOf(s).cls}|${showSide}|${LANG}`;
+  if (mapView.built !== key || $('mapSvg').childElementCount === 0) {
+    mapView.built = key;
+    buildSvg(d, s);
+    buildList(d);
+    renderMapPanel(d, s);
+  }
+  const fitKey = `${current}|${d.file || d.root}`;
+  if (mapView.fitted !== fitKey) { mapView.fitted = fitKey; requestAnimationFrame(mapFit); }
+}
+function mapEmpty(msg) {
+  $('mapSvg').innerHTML = ''; $('mapList').innerHTML = ''; $('mapPanel').hidden = true; mapView.built = '';
+  $('mapEmpty').hidden = false; $('mapEmpty').innerHTML = `<p>${esc(msg)}</p>`; $('mapLegend').innerHTML = '';
+}
+
+function renderMapErrors(d) {
+  const e = d.errors || [];
+  $('mapErrors').hidden = !e.length;
+  if (!e.length) return;
+  const msg = (x) => (x.code && has('maperr.' + x.code) ? t('maperr.' + x.code, x.params || {}) : x.msg);
+  $('mapErrors').innerHTML = `<div class="card-head"><h2>${esc(t('map.problems', { n: e.length }))}</h2><span class="count">${esc(d.services.length ? t('map.partial') : t('map.nothingToDraw'))}</span></div>
+    <div class="pad"><ul>${e.slice(0, 60).map((x) => `<li><code>${esc(x.where)}</code><span>${esc(msg(x))}</span></li>`).join('')}</ul>${e.length > 60 ? `<p class="note" style="padding:6px 0 0">${esc(t('map.andMore', { n: e.length - 60 }))}</p>` : ''}</div>`;
+}
+function driftCount(d) {
+  if (d.mode !== 'map' || !d.drift) return 0;
+  return d.drift.projects.length + d.drift.missing.length + ((d.overlay && d.overlay.unmapped) || []).length;
+}
+function renderMapDrift(d) {
+  const dr = d.drift;
+  const un = (d.overlay && d.overlay.unmapped) || [];
+  if (d.mode !== 'map' || !dr) return;
+  const n = dr.projects.length + dr.missing.length + un.length + dr.folders.length;
+  $('mapDrift').hidden = !n;
+  if (!n) return;
+  const s = S.get(current);
+  const col = (title, items) => `<div><p class="eyebrow">${esc(t(title))}</p>${items.length ? `<ul>${items.join('')}</ul>` : `<p class="empty" style="margin:0">${esc(t('drift.none'))}</p>`}</div>`;
+  $('mapDrift').innerHTML = `<div class="card-head"><h2>${esc(t('drift.title'))}</h2><span class="badge b-suggest">${esc(t('badge.heuristic'))}</span><span class="count">${esc(t('drift.sub'))}</span></div>
+    <div class="pad"><div class="cols">
+      ${col('drift.projects', dr.projects.map((p) => `<li data-drift="project"><code>${esc(p.name)}/</code><span class="meta">${esc(p.markers.join(', '))}</span></li>`))}
+      ${col('drift.missing', dr.missing.map((m) => `<li data-drift="missing"><b>${esc(m.id)}</b><code>${esc(m.path)}</code></li>`))}
+      ${col('drift.unmapped', un.slice(0, 30).map((f) => `<li data-drift="unmapped">${fileBtn(s, f.path, f, true)}</li>`))}
+      ${dr.folders.length ? col('drift.folders', [`<li data-drift="folder">${dr.folders.map((f) => `<code>${esc(f)}/</code>`).join(' ')}</li>`]) : ''}
+    </div></div>`;
+}
+function renderMapCreate(d) {
+  if (d.mode !== 'fallback') return;
+  $('mapCreate').hidden = false;
+  const ckey = `${d.starter}|${LANG}`;
+  if ($('mapCreate').dataset.key === ckey) return;
+  $('mapCreate').dataset.key = ckey;
+  $('mapCreate').innerHTML = `<div class="card-head"><h2>${esc(t('mapc.title'))}</h2><span class="spacer"></span><button class="btn-txt primary" id="mapCreateBtn">${esc(t('mapc.button'))}</button></div>
+    <div class="pad"><div class="cols"><div>
+      <p class="eyebrow">${esc(t('mapc.format'))}</p><pre>${esc(t('tpl.mapFormat'))}</pre>
+      <p class="note" style="padding:0">${th('mapc.formatNoteHtml', { kinds: KINDS.join(', '), types: LINK_TYPES.join(', ') })}</p>
+    </div><div>
+      <p class="eyebrow">${esc(t('mapc.starter', { n: d.services.length }))}</p><pre>${esc(d.starter)}</pre>
+      <p class="note" style="padding:0">${th('mapc.starterNoteHtml', { target: d.target })}</p>
+    </div></div></div>`;
+}
+$('mapCreate').addEventListener('click', (ev) => {
+  if (!ev.target.closest('#mapCreateBtn') || !mapData || !mapData.starter) return;
+  Object.assign(ed, { mode: 'map', id: null, file: 'system-map.json' });
+  $('edTitle').textContent = 'system-map.json'; $('edNameRow').hidden = true; $('edPath').textContent = mapData.target;
+  $('edText').value = mapData.starter; $('edSave').disabled = false;
+  edMsg(t('ed.mapHint')); showEditor();
+});
+
+// smooth curve through the layout points (horizontal tangents)
+function curve(pts) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    if (y0 === y1) { d += ` L${x1},${y1}`; continue; }
+    const dx = Math.max(30, Math.abs(x1 - x0) / 2) * (x1 >= x0 ? 1 : -1);
+    d += ` C${x0 + dx},${y0} ${x1 - dx},${y1} ${x1},${y1}`;
+  }
+  return d;
+}
+function buildSvg(d, s) {
+  const L = d.layout, by = svcById(), ov = d.overlay;
+  $('mapEmpty').hidden = d.services.length > 0;
+  if (!d.services.length) $('mapEmpty').innerHTML = `<p>${esc(d.mode === 'fallback' ? t('map.emptyFolders') : t('map.emptyServices'))}</p>`;
+  const pos = new Map(L.nodes.map((n) => [n.id, n]));
+  const working = statusOf(s).cls === 'working';
+  const near = new Set();
+  if (mapSel) for (const l of d.links) { if (l.from === mapSel) near.add(l.to); if (l.to === mapSel) near.add(l.from); }
+  const edges = L.edges.map((e) => {
+    const l = d.links[e.i];
+    const hot = mapSel && (l.from === mapSel || l.to === mapSel);
+    const lt = linkLabel(l.type), w = lt.length * 6.4 + 14;
+    return `<g class="edge t-${esc(l.type)}${ASYNC.has(l.type) ? ' async' : ''}${hot ? ' hot' : mapSel ? ' dim' : ''}" data-from="${esc(l.from)}" data-to="${esc(l.to)}">
+      <title>${esc(`${by.get(l.from)?.name || l.from} → ${by.get(l.to)?.name || l.to} · ${lt}${l.label ? ' · ' + l.label : ''}`)}</title>
+      <path class="ln" d="${curve(e.points)}" marker-end="url(#mkArrow)"/>
+      <g class="el" transform="translate(${e.label[0]},${e.label[1]})"><rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="9"/><text y="3.8">${esc(lt)}</text></g></g>`;
+  }).join('');
+  // session path steps per service
+  const steps = new Map();
+  if (mapTrail) for (const p of ov.path) { if (!steps.has(p.id)) steps.set(p.id, []); steps.get(p.id).push(p.n); }
+  let trail = '';
+  if (mapTrail && ov.path.length > 1) {
+    const c = (id) => { const n = pos.get(id); return n ? [n.x + n.w / 2, n.y + n.h / 2] : null; };
+    for (let i = 1; i < ov.path.length; i++) {
+      const a = c(ov.path[i - 1].id), b = c(ov.path[i].id);
+      if (!a || !b) continue;
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 - 40 - (i % 3) * 14; // an arc, so it does not cover the links
+      trail += `<path d="M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}" marker-end="url(#mkTrail)"/>`;
+    }
+  }
+  const nodes = d.services.map((x) => {
+    const n = pos.get(x.id); if (!n) return '';
+    const o = ov.nodes[x.id];
+    const isNow = ov.latest && ov.latest.id === x.id;
+    const missing = (x.exists || []).some((e) => !e);
+    const cls = ['node', o ? 'lit' : '', isNow ? 'now' : '', mapSel === x.id ? 'sel' : '', missing ? 'missing' : '', near.has(x.id) ? 'near' : ''].filter(Boolean).join(' ');
+    const kt = kindLabel(x.kind), kw = kt.length * 6.6 + 16;
+    const st = steps.get(x.id) || [];
+    const shown = st.length > 4 ? [...st.slice(0, 1), '…', ...st.slice(-2)] : st;
+    const badges = shown.map((v, i) => { const bx = n.w - 14 - (shown.length - 1 - i) * 24; return `<g class="pbadge" data-step="${esc(v)}"><circle cx="${bx}" cy="-4" r="11"/><text x="${bx}" y="0">${esc(v)}</text></g>`; }).join('');
+    const cnt = counters(o);
+    return `<g class="${cls}" data-id="${esc(x.id)}" transform="translate(${n.x},${n.y})" tabindex="0" role="button" aria-label="${esc(`${x.name} (${kt})${cnt ? ', ' + cnt : ''}`)}">
+      <title>${esc(`${x.name}\n${(x.paths || []).join('\n')}${x.description ? '\n\n' + x.description : ''}`)}</title>
+      <rect class="halo" x="-7" y="-7" width="${n.w + 14}" height="${n.h + 14}" rx="20"/>
+      <rect class="shadow" x="4" y="5" width="${n.w}" height="${n.h}" rx="16"/>
+      <rect class="body" width="${n.w}" height="${n.h}" rx="16"/>
+      <rect class="kpill kp-${esc(x.kind)}" x="12" y="11" width="${kw}" height="19" rx="9.5"/><text class="kpill-t" x="${12 + kw / 2}" y="24.5" text-anchor="middle">${esc(kt)}</text>
+      ${isNow ? `<circle class="ring" cx="${n.w - 18}" cy="20" r="7"/><circle class="dot" cx="${n.w - 18}" cy="20" r="6"${working ? '' : ' opacity=".75"'}/>` : ''}
+      <text class="nm" x="14" y="54">${esc(clip(x.name, 21))}</text>
+      <text class="pth" x="14" y="72">${esc(missing ? clipStart(t('map.missingPrefix') + pathsLabel(x), 28) : clipStart(pathsLabel(x), 28))}</text>
+      ${cnt ? `<text class="cnt" x="14" y="88">${esc(cnt)}</text>` : ''}
+      ${badges}</g>`;
+  }).join('');
+  $('mapSvg').innerHTML = `<defs>
+      <marker id="mkArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="mkTrail" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="mk-trail" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs><g id="mapVp"><g class="edges">${edges}</g><g class="trail">${trail}</g><g class="nodes">${nodes}</g></g>`;
+  applyView();
+  const kinds = [...new Set(d.services.map((x) => x.kind))];
+  $('mapLegend').innerHTML = kinds.map((k) => `<span class="badge kb-${esc(k)}">${esc(kindLabel(k))}</span>`).join('')
+    + (d.links.some((l) => ASYNC.has(l.type)) ? `<span>${esc(t('map.legendAsync'))}</span>` : '')
+    + `<span>${esc(t('map.legendLit'))}</span>`;
+}
+function buildList(d) {
+  const ov = d.overlay, by = svcById();
+  const order = [...d.layout.nodes].sort((a, b) => (a.layer ?? 99) - (b.layer ?? 99) || a.y - b.y || a.x - b.x);
+  $('mapList').innerHTML = order.map((n) => {
+    const x = by.get(n.id); if (!x) return '';
+    const o = ov.nodes[x.id], isNow = ov.latest && ov.latest.id === x.id;
+    const outs = d.links.filter((l) => l.from === x.id).map((l) => `→ ${by.get(l.to)?.name || l.to} (${linkLabel(l.type)})`);
+    return `<li><button class="mnode${o ? ' lit' : ''}${mapSel === x.id ? ' sel' : ''}" data-id="${esc(x.id)}">
+      <span class="nm"><span class="badge kb-${esc(x.kind)}">${esc(kindLabel(x.kind))}</span>${esc(x.name)}${isNow ? `<span class="live-dot" title="${esc(t('map.lastAction'))}"></span>` : ''}</span>
+      <span class="pth">${esc((x.paths || []).join(', '))}</span>
+      ${o ? `<span class="lk"><b>${esc(counters(o))}</b></span>` : ''}${outs.length ? `<span class="lk">${esc(outs.join(' · '))}</span>` : ''}</button></li>`;
+  }).join('');
+}
+
+function fileBtn(s, p, f, showFull) {
+  const inside = s && rel(s, p) != null;
+  const b = fileBadges(f);
+  const label = shortPath(s, p);
+  return inside
+    ? `<button class="linkbtn mono" data-file="${esc(p)}" title="${esc(p)}">${esc(label)}</button>${b.join('')}`
+    : `<code title="${esc(p)} ${esc(t('files.outsideTitle'))}">${esc(p)}</code>${b.join('')}`;
+}
+const agentsCache = new Map();
+function renderMapPanel(d, s) {
+  const panel = $('mapPanel');
+  const x = mapSel && svcById().get(mapSel);
+  panel.hidden = !x;
+  if (!x) { panel.innerHTML = ''; return; }
+  const ov = d.overlay.nodes[x.id];
+  const by = svcById();
+  const linkLi = (l, other, dir) => `<li><span class="badge">${esc(linkLabel(l.type))}</span>${esc(dir)} <button class="linkbtn" data-goto="${esc(other)}">${esc(by.get(other)?.name || other)}</button>${l.label ? `<span class="meta">${esc(l.label)}</span>` : ''}</li>`;
+  const outs = d.links.filter((l) => l.from === x.id), ins = d.links.filter((l) => l.to === x.id);
+  const missingBadge = `<span class="badge b-fail">${esc(t('badge.missing'))}</span>`;
+  const fileRef = (f) => !f ? '<span class="empty">—</span>'
+    : !f.exists ? `<code>${esc(f.path)}</code> ${missingBadge}`
+    : f.inRoot ? `<button class="linkbtn mono" data-open-file="${esc(f.abs)}" title="${esc(f.abs)}">${esc(f.path)}</button>`
+    : `<code title="${esc(f.abs)}">${esc(f.path)}</code> <span class="meta">${esc(t('mp.outside'))}</span>`;
+  const isNow = d.overlay.latest && d.overlay.latest.id === x.id;
+  const steps = d.overlay.path.filter((p) => p.id === x.id).map((p) => p.n);
+  const emptyP = (k) => `<p class="empty">${esc(t(k))}</p>`;
+  panel.innerHTML = `<div class="mp-head"><div><span class="badge kb-${esc(x.kind)}">${esc(kindLabel(x.kind))}</span> <span class="mono">${esc(x.id)}</span><h2>${esc(x.name)}</h2></div>
+      <button class="btn" id="mapPanelClose" aria-label="${esc(t('viewer.close'))}" title="${esc(t('mp.close'))}">${ico('close')}</button></div>
+    <div class="body">
+    <div class="mp-sec">${x.description ? `<p>${esc(x.description)}</p>` : emptyP('mp.noDescription')}
+      <dl><dt>${esc(t('mp.kind'))}</dt><dd>${esc(kindLabel(x.kind))}</dd>
+      <dt>${esc(t('mp.path'))}</dt><dd>${(x.paths || []).map((p, i) => `<code>${esc(p)}</code>${x.exists && !x.exists[i] ? ' ' + missingBadge : ''}`).join('<br>')}</dd>
+      ${x.owner ? `<dt>${esc(t('mp.owner'))}</dt><dd>${esc(x.owner)}</dd>` : ''}
+      <dt>${esc(t('mp.contract'))}</dt><dd>${fileRef(x.contract)}</dd></dl></div>
+    <div class="mp-sec"><h3>${esc(t('mp.agentHere'))} ${isNow ? `<span class="badge b-run">${esc(t('mp.lastAction'))}</span>` : ''}${steps.length ? `<span class="badge" title="${esc(t('mp.steps.title'))}">${esc(t('mp.steps', { list: steps.slice(-6).join(', ') }))}</span>` : ''}</h3>
+      ${ov ? `<p><b>${esc(counters(ov) || '—')}</b>${ov.bash ? ` · ${esc(t('mp.cmdsHere', { n: ov.bash }))}` : ''}</p>
+        ${ov.files.length ? `<ul class="mp-files">${ov.files.map((f) => `<li>${fileBtn(s, f.path, f)}</li>`).join('')}</ul>` : ''}${ov.moreFiles ? `<p class="note" style="padding:4px 0 0">${esc(t('map.andMore', { n: ov.moreFiles }))}</p>` : ''}`
+        : emptyP('mp.nothing')}</div>
+    <div class="mp-sec"><h3>${esc(t('mp.links'))}</h3>
+      ${outs.length || ins.length ? `<ul>${outs.map((l) => linkLi(l, l.to, t('mp.calls'))).join('')}${ins.map((l) => linkLi(l, l.from, t('mp.calledBy'))).join('')}</ul>` : emptyP('mp.noLinks')}</div>
+    <div class="mp-sec" id="mapAgents"><h3>AGENTS.md</h3>${x.agents ? (x.agents.exists ? `<p class="note" style="padding:0 0 6px"><code>${esc(x.agents.path)}</code>${x.agents.implicit ? esc(t('mp.agentsImplicit')) : ''}</p><div class="md" id="mapAgentsBody">${emptyP('viewer.loading')}</div>` : `<code>${esc(x.agents.path)}</code> ${missingBadge}`) : emptyP('mp.noAgents')}</div>
+    </div>`;
+  if (x.agents && x.agents.exists) loadAgents(x.id);
+}
+async function loadAgents(id) {
+  const k = `${current}:${id}`;
+  const show = (j) => { const el = $('mapAgentsBody'); if (el && mapSel === id) el.innerHTML = j.error ? `<p class="empty">${esc(srvMsg(j))}</p>` : mdHtml(j.content) + (j.truncated ? `<p class="note">${esc(t('viewer.truncated'))}</p>` : ''); };
+  if (agentsCache.has(k)) show(agentsCache.get(k));
+  try {
+    const r = await awFetch(`/api/map/agents?session=${encodeURIComponent(current)}&id=${encodeURIComponent(id)}`);
+    const j = await r.json();
+    agentsCache.set(k, j); show(j);
+  } catch (e) { show({ error: e.message }); }
+}
+function selectNode(id) {
+  mapSel = mapSel === id ? null : id; if (selFile) closeDiff(); render();
+  // narrow screen: the panel sits under the list, so scroll to it
+  if (mapSel && matchMedia('(max-width: 760px)').matches) setTimeout(() => $('mapPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+}
+function openMapFile(p) {
+  const f = S.get(current)?.files.get(p);
+  openFile(p, f && (f.edits || f.created) ? 'diff' : 'content', f && !(f.edits || f.created) ? f.range : null);
+}
+$('mapView').addEventListener('click', (ev) => {
+  if (ev.target.closest('#mapPanelClose')) { mapSel = null; render(); return; }
+  if (ev.target.closest('#mapDriftJump')) { $('mapDrift').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const g = ev.target.closest('[data-goto]'); if (g) { mapSel = g.dataset.goto; render(); return; }
+  const f = ev.target.closest('[data-file]'); if (f) return openMapFile(f.dataset.file);
+  const c = ev.target.closest('[data-open-file]'); if (c) return openFile(c.dataset.openFile, 'content');
+  const m = ev.target.closest('.mnode'); if (m) return selectNode(m.dataset.id);
+});
+$('mapTrail').onclick = () => { mapTrail = !mapTrail; $('mapTrail').setAttribute('aria-pressed', String(mapTrail)); try { localStorage.setItem('iw-map-trail', mapTrail ? '1' : '0'); } catch {} render(); };
+
+// ---------- pan / zoom ----------
+function applyView() { const vp = $('mapVp'); if (vp) vp.setAttribute('transform', `translate(${mapView.x.toFixed(1)},${mapView.y.toFixed(1)}) scale(${mapView.k.toFixed(4)})`); }
+function mapFit() {
+  const d = mapData, c = $('mapCanvas');
+  if (!d || !d.layout) return;
+  if (!c.clientWidth) { mapView.fitted = null; return; } // hidden right now: try again on the next render
+  mapView.touched = false;
+  const w = Math.max(1, d.layout.width), h = Math.max(1, d.layout.height);
+  const k = Math.min(c.clientWidth / w, c.clientHeight / h, 1.1) * 0.97;
+  Object.assign(mapView, { k, x: (c.clientWidth - w * k) / 2, y: Math.max(8, (c.clientHeight - h * k) / 2) });
+  applyView();
+}
+function zoomAt(px, py, f) {
+  const k = Math.min(3, Math.max(0.2, mapView.k * f));
+  mapView.x = px - ((px - mapView.x) * k) / mapView.k;
+  mapView.y = py - ((py - mapView.y) * k) / mapView.k;
+  mapView.k = k; mapView.touched = true; applyView();
+}
+$('mapFit').onclick = mapFit;
+$('mapZoomIn').onclick = () => { const c = $('mapCanvas'); zoomAt(c.clientWidth / 2, c.clientHeight / 2, 1.2); };
+$('mapZoomOut').onclick = () => { const c = $('mapCanvas'); zoomAt(c.clientWidth / 2, c.clientHeight / 2, 1 / 1.2); };
+$('mapCanvas').addEventListener('wheel', (ev) => {
+  ev.preventDefault();
+  const r = $('mapCanvas').getBoundingClientRect();
+  const px = ev.clientX - r.left, py = ev.clientY - r.top;
+  const lineMode = ev.deltaMode === 1;
+  // trackpad pinch arrives as Ctrl+wheel; a mouse wheel = large integer steps; the rest is two-finger scrolling (pan)
+  const mouseWheel = lineMode || (!ev.deltaX && Math.abs(ev.deltaY) >= 50 && Number.isInteger(ev.deltaY));
+  if (ev.ctrlKey || ev.metaKey) zoomAt(px, py, Math.exp(-ev.deltaY * 0.01));
+  else if (mouseWheel) zoomAt(px, py, Math.exp(-(lineMode ? ev.deltaY * 33 : ev.deltaY) * 0.0015));
+  else { mapView.x -= ev.deltaX; mapView.y -= ev.deltaY; mapView.touched = true; applyView(); }
+}, { passive: false });
+let drag = null, dragMoved = false;
+$('mapCanvas').addEventListener('pointerdown', (ev) => {
+  if (ev.button !== 0) return;
+  drag = { x: ev.clientX, y: ev.clientY, vx: mapView.x, vy: mapView.y, id: ev.pointerId };
+  dragMoved = false;
+});
+$('mapCanvas').addEventListener('pointermove', (ev) => {
+  if (!drag || ev.pointerId !== drag.id) return;
+  const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+  if (!dragMoved && Math.hypot(dx, dy) < 4) return;
+  if (!dragMoved) { dragMoved = true; $('mapCanvas').classList.add('dragging'); try { $('mapCanvas').setPointerCapture(ev.pointerId); } catch {} }
+  mapView.x = drag.vx + dx; mapView.y = drag.vy + dy; mapView.touched = true; applyView();
+});
+const endDrag = () => { drag = null; $('mapCanvas').classList.remove('dragging'); };
+$('mapCanvas').addEventListener('pointerup', endDrag);
+$('mapCanvas').addEventListener('pointercancel', endDrag);
+$('mapSvg').addEventListener('click', (ev) => {
+  if (dragMoved) { dragMoved = false; return; }
+  const n = ev.target.closest('.node');
+  if (n) selectNode(n.dataset.id);
+});
+$('mapSvg').addEventListener('keydown', (ev) => {
+  const n = ev.target.closest && ev.target.closest('.node');
+  if (n && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); selectNode(n.dataset.id); }
+});
+// the canvas changed size (window, side panel opened/closed): refit, unless you touched the zoom
+let fitOnResize = 0;
+if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(fitOnResize); fitOnResize = setTimeout(() => { if (tab === 'map' && !mapView.touched) mapFit(); }, 80); }).observe($('mapCanvas'));
+
+// ---------- SSE ----------
+function connect() {
+  const es = new EventSource('/events' + (AW_KEY ? '?k=' + encodeURIComponent(AW_KEY) : ''));
+  const conn = $('conn');
+  const setConn = (state) => { connState = state; conn.className = 'conn ' + (state === 'live' ? 'on' : state === 'off' ? 'off' : ''); conn.lastElementChild.textContent = t('conn.' + (state === 'live' ? 'live' : state === 'off' ? 'off' : 'connecting')); };
+  es.addEventListener('hello', () => { S.clear(); ready = false; });
+  es.addEventListener('ev', (m) => {
+    let e; try { e = JSON.parse(m.data); } catch { return; }
+    apply(e);
+    if (ready && follow && e.sid !== current) {
+      if (selFile) { selFile = null; $('diffPanel').hidden = true; $('main').classList.remove('with-diff'); }
+      current = e.sid;
+    }
+    if (ready && e.sid === current) { scheduleInsights(); if (tab === 'map') scheduleMap(); }
+    render();
+  });
+  es.addEventListener('ready', () => {
+    ready = true;
+    if (!current || !S.has(current) || follow) current = activeSession();
+    setConn('live');
+    scheduleInsights(0, true);
+    if (tab === 'map') scheduleMap(0, true);
+    render();
+  });
+  es.addEventListener('reset', () => { S.clear(); current = null; closeDiff(); render(); });
+  es.onopen = () => setConn('live');
+  es.onerror = () => setConn('off');
+}
+let connState = 'connecting';
+// Language switched: redraw everything that holds translated text.
+function refreshLangDependent() {
+  const conn = $('conn');
+  conn.lastElementChild.textContent = t('conn.' + (connState === 'live' ? 'live' : connState === 'off' ? 'off' : 'connecting'));
+  $('planBody').dataset.key = ''; $('mapCreate').dataset.key = ''; mapView.built = '';
+  if (selFile) { syncTabs(); loadView(); }
+  render();
+}
+initI18n().finally(connect);
+</script>
+</body>
+</html>

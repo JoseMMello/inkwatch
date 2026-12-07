@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-06
+
+First public release.
+
+### Added
+- Claude Code hook (`hook.mjs`) that appends one compact JSON line per event, with best-effort secret redaction; installer that merges into `settings.json` (per project or global) with a backup, and an uninstaller.
+- Local server with live updates over SSE, and a dependency-free dashboard:
+  - **Live**: "where this session is", Now card (request, current task, last action), file tree, timeline with filters and the "why" behind each action (from the session transcript), file viewer (Markdown rendering, highlighted read ranges) and git diffs.
+  - **Plan vs execution** for `ExitPlanMode` plans (approved / not approved / waiting), and skill references with a warning when a cited reference was never opened.
+  - **Map**: `system-map.json` services and links drawn as a layered graph, with the session's path, per-service panel (AGENTS.md, contract, touched files) and possible drift; a starter map for projects without one.
+  - **Setup**: project and user skills with usage counts, SKILL.md editor, starter skills, CLAUDE.md/AGENTS.md, subagents and hooks.
+- Remote viewing over Tailscale with an access key, Host checks and an opt-in `frame-ancestors` origin; optional macOS LaunchAgent.
+- Internationalisation: English (default) and Brazilian Portuguese, auto-detected with a switch in the header; dates and numbers via `Intl`; server errors returned as codes and translated in the page; CLI messages in Portuguese when `LANG` starts with `pt`.
+- `examples/demo-shop`, a small fictional multi-service project used by the tests and the README media.

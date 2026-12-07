@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info: { title: demo-shop orders, version: 0.1.0 }
+paths:
+  /orders:
+    post:
+      summary: Create an order and charge the card
+      responses: { "201": { description: Created }, "402": { description: Payment declined } }
+  /orders/{id}:
+    get:
+      summary: Read one order
+      responses: { "200": { description: OK }, "404": { description: Not found } }

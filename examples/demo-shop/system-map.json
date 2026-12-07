@@ -1,0 +1,27 @@
+{
+  "name": "demo-shop",
+  "services": [
+    { "id": "web", "name": "Storefront", "path": "web/", "kind": "frontend",
+      "description": "The shop's front end: product list, cart and checkout button. Talks to the API through src/api.ts.",
+      "contract": "api/openapi.yaml" },
+    { "id": "api", "name": "Orders API", "path": "api/", "kind": "backend",
+      "description": "Creates orders, charges the card through the payments provider and enqueues the receipt job.",
+      "contract": "api/openapi.yaml", "owner": "checkout team" },
+    { "id": "db", "name": "Orders DB", "path": "api/src/db/schema.sql", "kind": "data",
+      "description": "Orders table (amounts in cents)." },
+    { "id": "queue", "name": "Job queue", "path": "infra/queue.yaml", "kind": "infra",
+      "description": "Holds receipt.send jobs between the API and the worker." },
+    { "id": "worker", "name": "Receipt worker", "path": "worker/", "kind": "worker",
+      "description": "Sends the receipt email for each paid order." },
+    { "id": "payments", "name": "Payments provider", "path": "payments-stub/", "kind": "external",
+      "description": "Another company's service (stubbed here). Read-only for us.", "owner": "external vendor",
+      "agents_md": "payments-stub/README.md" }
+  ],
+  "links": [
+    { "from": "web", "to": "api", "type": "http", "label": "POST /orders" },
+    { "from": "api", "to": "db", "type": "db", "label": "insert order" },
+    { "from": "api", "to": "payments", "type": "http", "label": "POST /charges" },
+    { "from": "api", "to": "queue", "type": "queue", "label": "enqueue receipt.send" },
+    { "from": "queue", "to": "worker", "type": "event", "label": "deliver job" }
+  ]
+}

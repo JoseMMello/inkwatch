@@ -1,0 +1,31 @@
+{
+  "name": "inkwatch",
+  "version": "0.1.0",
+  "description": "See what your coding agent did, and check it did it right: a local, live dashboard for Claude Code sessions (plan vs execution, skill references, system map, diffs).",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "author": "JoseMMello",
+  "homepage": "https://github.com/JoseMMello/inkwatch#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/JoseMMello/inkwatch.git" },
+  "bugs": { "url": "https://github.com/JoseMMello/inkwatch/issues" },
+  "keywords": ["claude-code", "claude", "coding-agent", "hooks", "observability", "dashboard", "local-first"],
+  "engines": { "node": ">=18" },
+  "bin": {
+    "inkwatch": "server.mjs",
+    "inkwatch-install": "bin/install.mjs",
+    "inkwatch-uninstall": "bin/uninstall.mjs"
+  },
+  "files": ["server.mjs", "hook.mjs", "install.sh", "uninstall.sh", "brand.json", "bin/", "lib/", "public/", "scripts/start-remote.sh", "scripts/launchagent.sh", "examples/", "README.md", "README.pt-BR.md", "LICENSE", "CHANGELOG.md"],
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/unit.mjs test/i18n.mjs",
+    "test:e2e": "node test/run-browser.mjs",
+    "test:all": "npm test && npm run test:e2e",
+    "browsers": "playwright-core install chromium webkit",
+    "docs:media": "node scripts/docs-media.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0"
+  }
+}
