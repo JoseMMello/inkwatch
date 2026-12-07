@@ -73,6 +73,8 @@ function mainSession(ws, t0) {
   const why = (tid, text) => { transcript.push({ type: 'assistant', message: { id: 'm' + tid, role: 'assistant', content: [{ type: 'text', text }] } }); transcript.push({ type: 'assistant', message: { id: 'm' + tid, role: 'assistant', content: [{ type: 'tool_use', id: tid, name: 'x', input: {} }] } }); };
   const tool = (tool, tid, extra = {}, post = {}, opts = {}) => {
     if (opts.why) why(tid, opts.why);
+    // where the edit landed, as Claude Code writes it in the tool result (only the line prefixes matter)
+    if (opts.patch) transcript.push({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: tid, content: 'ok' }] }, toolUseResult: { filePath: extra.file, structuredPatch: opts.patch.map(([oldStart, newStart, ops]) => ({ oldStart, newStart, lines: [...ops].map((c) => c + 'x') })) } });
     const pre = ev({ ev: 'PreToolUse', tool, tid, ...extra });
     const done = opts.fail ? ev({ ev: 'PostToolUseFailure', tool, tid, ok: false, ...extra, ...post }) : ev({ ev: 'PostToolUse', tool, tid, ok: true, ...extra, ...post });
     steps.push({ events: [pre], disk: opts.disk });
@@ -93,6 +95,7 @@ function mainSession(ws, t0) {
   todos('t1', list(['in_progress', 'pending', 'pending', 'pending', 'pending']));
   tool('Edit', 'e1', { file: F('web/src/cart.ts'), mode: 'acceptEdits' }, {}, {
     why: 'Plan approved. First the threshold and a helper in cart.ts, so the banner has a single source of truth.',
+    patch: [[7, 7, '   ++++++']], // cart.ts has 9 lines: six appended, the first at line 10
     disk: () => fs.appendFileSync(F('web/src/cart.ts'), '\nexport const FREE_SHIPPING_CENTS = 5000\n\nexport function freeShippingGap(items: CartItem[]): number {\n  return Math.max(0, FREE_SHIPPING_CENTS - cartTotal(items))\n}\n'),
   });
   todos('t2', list(['completed', 'in_progress', 'pending', 'pending', 'pending']));
@@ -115,6 +118,7 @@ function mainSession(ws, t0) {
   tool('Bash', 'b1', { cmd: 'cd web && npm test', desc: 'Run the web tests', mode: 'acceptEdits' }, { exit: 1, err: 'FAIL src/cart.test.ts > freeShippingGap > is 0 above $50\n  expected 1400 to be 0' }, { fail: true, why: 'Running the web tests.' });
   tool('Edit', 'e3', { file: F('web/src/cart.ts'), mode: 'acceptEdits' }, {}, {
     why: 'The test caught it: the gap must be measured on the total in cents. Fixing freeShippingGap.',
+    patch: [[11, 11, '   -++ ']], // the return at line 14 becomes two lines
     disk: () => { const f = F('web/src/cart.ts'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('return Math.max(0, FREE_SHIPPING_CENTS - cartTotal(items))', 'const total = cartTotal(items)\n  return total >= FREE_SHIPPING_CENTS ? 0 : FREE_SHIPPING_CENTS - total')); },
   });
   tool('Bash', 'b2', { cmd: 'cd web && npm test', desc: 'Run the web tests again', mode: 'acceptEdits' }, { ms: 2400 }, { why: 'Running the tests again.' });

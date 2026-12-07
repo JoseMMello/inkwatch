@@ -183,6 +183,7 @@
   "viewer.truncated": "showing only the first 300 KB",
   "viewer.noDiff": "No differences.",
   "viewer.cannotShow": "Cannot show this.",
+  "viewer.whyTitle": "Why this file changed",
   "err.network": "Could not reach the server ({msg}).",
   "err.generic": "error",
   "err.status": "error {status}",

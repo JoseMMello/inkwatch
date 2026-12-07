@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { citedPaths, mdRefs, resolveRef, prepareSkill, tagRead, missingRefs, containsPath, findSkill } from '../lib/skillrefs.mjs';
 import { planRefs, planVsExecution } from '../lib/plan.mjs';
-import { WhyReader, WhyCache, summarize, safeTranscript, guessTranscript, projectSlug } from '../lib/transcript.mjs';
+import { WhyReader, WhyCache, summarize, safeTranscript, guessTranscript, projectSlug, leanPatch, mapLine, firstChange } from '../lib/transcript.mjs';
 import { newSummary, learnEvent, computeInsights } from '../lib/insights.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -185,6 +185,37 @@ test('WhyReader: chamadas paralelas da mesma mensagem dividem o texto', () => {
   const r = new WhyCache().get(f);
   assert.equal(r.why.get('a'), 'Leio os dois arquivos.');
   assert.equal(r.why.get('b'), 'Leio os dois arquivos.');
+});
+
+test('WhyReader: where each edit landed, moved by the edits that came after', () => {
+  const hunks = leanPatch([{ oldStart: 3, oldLines: 4, newStart: 3, newLines: 6, lines: [' a', ' b', '-c', '+C1', '+C2', '+C3', ' d', '\\ No newline at end of file'] }]);
+  assert.deepEqual(hunks, [{ o: 3, n: 3, ops: '  -+++ ' }]);
+  assert.equal(firstChange(hunks[0]), 5);
+  assert.equal(mapLine(hunks, 2), 2, 'before the hunk');
+  assert.equal(mapLine(hunks, 4), 4, 'context line');
+  assert.equal(mapLine(hunks, 5), 5, 'removed line → what took its place');
+  assert.equal(mapLine(hunks, 6), 8, 'context after the change');
+  assert.equal(mapLine(hunks, 40), 42, 'after the hunk');
+  assert.equal(leanPatch([{ oldStart: 'x', newStart: 1, lines: [] }]), null);
+
+  const T = tmp();
+  const f = path.join(T, 's.jsonl');
+  const res = (tid, filePath, patch, extra = {}) => line({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: tid, content: 'SECRET-CONTENT' }] }, toolUseResult: { filePath, structuredPatch: patch, originalFile: 'SECRET-CONTENT', ...extra } });
+  const h = (oldStart, newStart, ops) => ({ oldStart, newStart, lines: [...ops].map((c) => c + 'SECRET-CONTENT') });
+  fs.writeFileSync(f,
+    res('e1', '/p/a.js', [h(50, 50, '   +   ')])             // line 53
+    + res('e2', '/p/a.js', [h(10, 10, '   ++++   ')])        // line 13, pushes e1 down by 4
+    + res('e3', '/p/a.js', [h(30, 30, '   --   ')])          // line 33, pulls e1 up by 2
+    + res('w1', '/p/new.js', [], { type: 'create' })
+    + line({ type: 'user', isSidechain: true, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'sub' }] }, toolUseResult: { filePath: '/p/a.js', structuredPatch: [h(1, 1, '+')] } })
+    + line({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'err' }] }, toolUseResult: 'Error: nope' }));
+  const r = new WhyCache().get(f);
+  assert.deepEqual(r.spotsJSON(), { '/p/a.js': [{ tid: 'e1', line: 55 }, { tid: 'e2', line: 13 }, { tid: 'e3', line: 33 }], '/p/new.js': [{ tid: 'w1', line: 1 }] });
+  assert.ok(!JSON.stringify(r.spotsJSON()).includes('SECRET'), 'no file content is kept');
+  // a patch that cannot be followed drops the positions of that file
+  fs.appendFileSync(f, res('e4', '/p/a.js', [{ oldStart: null, newStart: 1, lines: [] }]));
+  r.update();
+  assert.equal(r.spots.has('/p/a.js'), false);
 });
 
 test('summarize: corta em ~240 sem partir palavra', () => {

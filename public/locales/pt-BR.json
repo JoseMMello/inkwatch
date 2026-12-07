@@ -183,6 +183,7 @@
   "viewer.truncated": "mostrando só os primeiros 300 KB",
   "viewer.noDiff": "Sem diferenças.",
   "viewer.cannotShow": "Não dá para mostrar.",
+  "viewer.whyTitle": "Por que este arquivo mudou",
   "err.network": "Não consegui falar com o servidor ({msg}).",
   "err.generic": "erro",
   "err.status": "erro {status}",
