@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Diff panel: the reason of each edit of the session (the same "why" as the timeline) is shown inside the diff, right above the first line that edit changed. Reasons whose position is unknown are listed above the diff.
+
 ## [0.1.0] - 2026-12-06
 
 First public release.

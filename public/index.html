@@ -253,7 +253,15 @@ select.lang { min-width: 0; max-width: 190px; padding: 6px 30px 6px 10px; font-s
 .diff .del { background: var(--del-bg); color: var(--del-ink); }
 .diff .hunk { background: color-mix(in srgb, var(--p-blue) 45%, transparent); color: var(--muted); padding: 3px 16px; margin: 6px 0 2px; font-weight: 700; border-top: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent); border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent); }
 .diff .meta { color: var(--faint); padding: 0 16px; }
+/* width 0 + min-width 100%: a long reason wraps inside the diff instead of widening it */
+.diff .why-ln { width: 0; min-width: 100%; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; padding: 4px 16px 4px 106px; margin-top: 4px; font: italic 13.5px/1.4 var(--sans); color: var(--muted); background: color-mix(in srgb, var(--p-yellow) 40%, transparent); }
+.diff .why-ln::before { content: var(--why-label, "why: "); font-style: normal; font-weight: 800; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
 .diff-msg { padding: 22px 18px; color: var(--muted); text-align: center; }
+.diff-why { flex: none; max-height: 30vh; overflow: auto; padding: 10px 16px; border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent); }
+.diff-why h3 { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.diff-why ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.diff-why li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; font-size: 13.5px; font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
+.diff-why time { font: 12px var(--mono); font-style: normal; color: var(--faint); }
 /* ---------- file content ---------- */
 #diffBody { position: relative; }
 .vtabs { display: inline-flex; gap: 6px; }
@@ -589,6 +597,7 @@ dialog.editor::backdrop { background: color-mix(in srgb, #1c1e24 45%, transparen
         <span class="diff-stats" id="diffStats"></span>
         <button class="btn" id="diffClose" aria-label="Close diff" data-i18n-aria="viewer.closeDiff" data-i18n-title="viewer.close"></button>
       </div>
+      <div class="diff-why" id="diffWhy" hidden></div>
       <div class="body" id="diffBody"></div>
     </section>
   </div>
@@ -1309,6 +1318,7 @@ function renderAll() {
   renderSessions();
   const s = S.get(current) || null;
   if (current && !setupCache.has(current)) loadSetup();
+  refreshDiffWhy();
   if (tab === 'setup') { renderSetup(); return; }
   if (tab === 'map') { renderMap(); return; }
   renderWhere(s);
@@ -1349,6 +1359,51 @@ function syncTabs() {
   for (const b of $('viewTabs').querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === selView));
   $('mdTabs').hidden = !(selView === 'content' && isMd(selFile));
   for (const b of $('mdTabs').querySelectorAll('[data-md]')) b.setAttribute('aria-pressed', String(b.dataset.md === mdMode));
+  renderDiffWhy();
+}
+// Why this session changed the open file (the same "why" as the timeline). When the server knows
+// where an edit landed (insights.spots, from the transcript), its reason goes inside the diff, right
+// above the first line it changed (diffHtml). The others are listed here, above the diff, one per edit.
+let diffWhyHtml = '';
+let diffData = null;          // { file, text, kind } of the diff on screen
+let diffSig = '';             // the notes it was painted with
+let diffPlaced = new Set();   // tool ids whose reason is inside the diff
+function diffNotes() {
+  const s = S.get(current);
+  const ins = s && insights.get(s.sid);
+  const spots = selFile && showWhy && ins && ins.why && ins.spots ? ins.spots[selFile] : null;
+  if (!Array.isArray(spots)) return [];
+  return spots.filter((x) => ins.why[x.tid]).map((x) => ({ tid: x.tid, line: x.line, w: ins.why[x.tid] })).sort((a, b) => a.line - b.line);
+}
+function paintDiff() {
+  if (!diffData || diffData.file !== selFile || selView !== 'diff') return;
+  const notes = diffNotes();
+  diffSig = JSON.stringify(notes);
+  $('diffBody').innerHTML = diffHtml(diffData.text, diffData.kind, notes);
+  renderDiffWhy();
+}
+// New reasons or positions arrived (insights): repaint the diff only if its notes changed.
+function refreshDiffWhy() {
+  if (diffData && diffData.file === selFile && selView === 'diff' && JSON.stringify(diffNotes()) !== diffSig) paintDiff();
+  else renderDiffWhy();
+}
+function renderDiffWhy() {
+  const s = S.get(current);
+  const ins = s && insights.get(s.sid);
+  const placed = diffData && diffData.file === selFile ? diffPlaced : null;
+  let html = '';
+  if (selFile && selView === 'diff' && showWhy && ins && ins.why) {
+    const items = [];
+    for (const r of s.rows) {
+      if (r.kind !== 'tool' || r.file !== selFile || !WRITE_TOOLS.has(r.tool) || r.state !== 'ok') continue;
+      if (placed && placed.has(r.e.tid)) continue;
+      const w = r.e.tid ? ins.why[r.e.tid] : null;
+      if (w && !(items.length && items[items.length - 1].w === w)) items.push({ ts: r.ts, w });
+    }
+    if (items.length) html = `<h3>${esc(t('viewer.whyTitle'))}</h3><ol>${items.map((i) => `<li><time>${esc(hhmm(i.ts))}</time><span>${esc(i.w)}</span></li>`).join('')}</ol>`;
+  }
+  if (html !== diffWhyHtml) { diffWhyHtml = html; $('diffWhy').innerHTML = html; }
+  $('diffWhy').hidden = !html;
 }
 $('viewTabs').onclick = (ev) => { const b = ev.target.closest('[data-view]'); if (!b || b.dataset.view === selView) return; selView = b.dataset.view; syncTabs(); loadView(); };
 $('mdTabs').onclick = (ev) => { const b = ev.target.closest('[data-md]'); if (!b || b.dataset.md === mdMode) return; mdMode = b.dataset.md; syncTabs(); loadView(); };
@@ -1441,23 +1496,38 @@ async function loadDiff() {
     const res = await awFetch(`/diff?session=${encodeURIComponent(current)}&file=${encodeURIComponent(want)}`);
     const j = await res.json();
     if (want !== selFile || selView !== 'diff') return;
-    if (!res.ok) { $('diffBody').innerHTML = `<div class="diff-msg">${esc(srvMsg(j))}</div>`; return; }
-    if (!j.diff) { $('diffBody').innerHTML = `<div class="diff-msg">${esc(srvMsg(j, 'viewer.noDiff'))}</div>`; $('diffStats').innerHTML = ''; return; }
-    $('diffBody').innerHTML = diffHtml(j.diff, j.kind);
+    if (!res.ok) { diffData = null; $('diffBody').innerHTML = `<div class="diff-msg">${esc(srvMsg(j))}</div>`; renderDiffWhy(); return; }
+    if (!j.diff) { diffData = null; $('diffBody').innerHTML = `<div class="diff-msg">${esc(srvMsg(j, 'viewer.noDiff'))}</div>`; $('diffStats').innerHTML = ''; renderDiffWhy(); return; }
+    diffData = { file: want, text: j.diff, kind: j.kind };
+    paintDiff();
   } catch (err) {
+    diffData = null;
     $('diffBody').innerHTML = `<div class="diff-msg">${esc(t('err.network', { msg: err.message }))}</div>`;
+    renderDiffWhy();
   }
 }
 
-function diffHtml(text, kind) {
+// notes: [{ tid, line, w }] sorted by line (number in the file as it is now) → a "why" row right above
+// the first line each edit changed. A note whose line is not in the diff stays out (listed above it).
+function diffHtml(text, kind, notes = []) {
   const lines = text.replace(/\n$/, '').split('\n');
-  let o = 0, n = 0, adds = 0, dels = 0, inHunk = false;
+  let o = 0, n = 0, adds = 0, dels = 0, inHunk = false, k = 0;
   const out = [];
+  diffPlaced = new Set();
+  const note = () => {
+    while (k < notes.length && notes[k].line <= n) {
+      const x = notes[k++];
+      diffPlaced.add(x.tid);
+      const d = `<div class="why-ln">${esc(x.w)}</div>`;
+      if (out[out.length - 1] !== d) out.push(d); // parallel edits share the same text: once per spot
+    }
+  };
   for (const l of lines) {
     const h = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$/.exec(l);
-    if (h) { o = +h[1]; n = +h[2]; inHunk = true; out.push(`<div class="hunk">${esc(l)}</div>`); continue; }
+    if (h) { o = +h[1]; n = +h[2]; inHunk = true; while (k < notes.length && notes[k].line < n) k++; out.push(`<div class="hunk">${esc(l)}</div>`); continue; }
     if (!inHunk) { if (/^(diff --git|index |new file|deleted file|similarity|rename )/.test(l)) continue; if (/^(---|\+\+\+) /.test(l)) continue; out.push(`<div class="meta">${esc(l)}</div>`); continue; }
     const c = l[0], rest = l.slice(1);
+    if (c !== '\\') note();
     if (c === '+') { adds++; out.push(`<div class="ln add"><span class="n"></span><span class="n">${n++}</span><span class="s">+</span><span class="c">${esc(rest)}</span></div>`); }
     else if (c === '-') { dels++; out.push(`<div class="ln del"><span class="n">${o++}</span><span class="n"></span><span class="s">−</span><span class="c">${esc(rest)}</span></div>`); }
     else if (c === '\\') out.push(`<div class="meta">${esc(l)}</div>`);

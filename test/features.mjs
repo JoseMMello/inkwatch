@@ -45,6 +45,26 @@ try {
     await p.click('#fWhy'); await p.waitForTimeout(150);
     ok(await p.locator('#timeline .row .why').count() === 0 && await p.locator('#fWhy').getAttribute('aria-pressed') === 'false', '"show whys" turns off');
     await p.click('#fWhy'); await p.waitForSelector('#timeline .row .why', { timeout: 5000 });
+    // ---------- the diff of an edited file says why, right above the line each edit changed ----------
+    await p.locator('#timeline .row[data-path$="web/src/cart.ts"]', { hasText: 'single source of truth' }).click();
+    await p.waitForSelector('#diffBody .why-ln', { timeout: 5000 });
+    const inl = p.locator('#diffBody .why-ln');
+    const after = (i) => inl.nth(i).evaluate((el) => el.nextElementSibling.textContent);
+    ok(await inl.count() === 2 && /single source of truth/.test(await inl.nth(0).textContent()) && /Fixing freeShippingGap/.test(await inl.nth(1).textContent()), `diff: one reason per edit of cart.ts, inside the diff (${await inl.count()})`);
+    ok(/^\s*10\s*\+\s*$/.test(await after(0)), `first reason sits above line 10, the first appended line ("${await after(0)}")`);
+    ok(/const total = cartTotal\(items\)/.test(await after(1)), 'second reason sits above the line the fix changed');
+    ok(await p.locator('#diffWhy').isHidden(), 'reasons placed in the diff are not repeated above it');
+    ok(!(await p.locator('#diffBody').evaluate((el) => el.scrollWidth > el.clientWidth + 1 && el.querySelector('.why-ln').scrollWidth > el.querySelector('.ln').scrollWidth)), 'a reason does not widen the diff');
+    // an edit whose position is unknown (no patch in the transcript): reason listed above the diff
+    await p.locator('#timeline .row[data-path$="web/src/App.tsx"]', { hasText: 'Showing the banner' }).click();
+    await p.waitForSelector('#diffWhy:not([hidden]) li', { timeout: 5000 });
+    await p.locator('#diffBody .ln.add', { hasText: 'FreeShippingBanner' }).first().waitFor({ timeout: 5000 });
+    const dw =await p.locator('#diffWhy li').allTextContents();
+    ok(dw.length === 1 && /Showing the banner/.test(dw[0]) && await p.locator('#diffBody .why-ln').count() === 0, 'position unknown: the reason is listed above the diff');
+    ok(/Why this file changed/i.test(await p.locator('#diffWhy h3').textContent()), 'diff panel: reasons titled');
+    await p.click('#viewTabs [data-view="content"]'); await p.waitForTimeout(150);
+    ok(await p.locator('#diffWhy').isHidden(), 'reasons only on the diff view, not on the content view');
+    await p.click('#diffClose'); await p.waitForTimeout(150);
     if (OUT) await p.screenshot({ path: path.join(OUT, `features-skill-${ENGINE}.png`) });
 
     // ---------- approved plan ----------
