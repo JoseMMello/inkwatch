@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 - Diff panel: the reason of each edit of the session (the same "why" as the timeline) is shown inside the diff, right above the first line that edit changed. Reasons whose position is unknown are listed above the diff.
+- Plan vs execution: a planned command is matched by whole words, and the short fallback keeps the script name of `npm run <script>` (and the like), so `npm run lint` or `npm run build-docs` no longer counts as running `npm run build`. The fallback keeps the first option of commands like `tsc --noEmit` and recognises `npm run --prefix DIR SCRIPT`. A planned command that was run exactly as written always counts, whatever options it carries.
 
 ## [0.1.0] - 2026-12-06
 
