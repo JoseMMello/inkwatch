@@ -23,8 +23,7 @@ async function open(width = 1440) {
   await p.waitForSelector('#conn.on', { timeout: 8000 });
   return { ctx, p, errors };
 }
-// wide live tab: the side list is the session picker; elsewhere the select in the header
-const pick = async (p, sid) => { if (await p.locator('#session').isVisible()) await p.selectOption('#session', sid); else await p.click(`#bdSess button[data-sid="${sid}"]`); await p.waitForTimeout(700); };
+const pick = async (p, sid) => { await p.selectOption('#session', sid); await p.waitForTimeout(700); };
 
 try {
   {
@@ -87,8 +86,8 @@ try {
 
     // ---------- task + skill: warning on the task chip ----------
     await pick(p, SID.skillTask);
-    await p.waitForSelector('#bdTasks .bd-card .badge.b-warn', { timeout: 5000 });
-    const tw = await p.locator('#bdTasks .bd-card .badge.b-warn').allTextContents();
+    await p.waitForSelector('#task .todos li .badge.b-warn', { timeout: 5000 });
+    const tw = await p.locator('#task .todos li .badge.b-warn').allTextContents();
     ok(['pagination.md', 'naming.md', 'style.md'].every((f) => tw.some((x) => x.includes(f))) && !tw.some((x) => x.includes('errors.md')), `task chip lists the references not opened (${tw.length})`);
 
     // ---------- rejected plan ----------
@@ -123,9 +122,10 @@ try {
     await ctx.close();
   }
   {
-    // ---------- live tab: session list, task columns, live agents ----------
+    // ---------- board tab: session list, task columns, live agents ----------
     const { ctx, p, errors } = await open();
     await pick(p, SID.main);
+    await p.click('#tabBoard');
     await p.waitForSelector('#bdTasks .bd-col', { timeout: 5000 });
     const heads = (await p.locator('#bdTasks .bd-col h3').allTextContents()).map((t) => t.replace(/\d+$/, '').trim());
     ok(heads.join('|') === 'Pending|In progress|Done', `three task columns: ${heads.join(', ')}`);
@@ -154,11 +154,10 @@ try {
     ok(await p.locator('#bdAgents .ctx-item').count() === 0, `empty state for agents: ${(await p.locator('#bdAgents').innerText()).trim()}`);
     ok((await p.evaluate(async () => (await fetch('/api/agents?session=nope')).status)) === 404, '/api/agents: unknown session is 404');
     await p.selectOption('#lang', 'pt-BR');
-    await p.waitForFunction(() => /Sessões/.test(document.querySelector('#liveSide').textContent), null, { timeout: 5000 });
-    ok(/Tarefas/.test(await p.locator('#bdTasksCard').innerText()) && /Agentes/.test(await p.locator('#bdAgentsCard').innerText()), 'sessions, tasks and agents are translated (pt-BR)');
-    ok(await p.locator('#sessionField').isHidden(), 'wide live tab: the side list replaces the session picker');
-    await p.click('#tabContext');
-    ok(await p.locator('#sessionField').isVisible(), 'other tabs keep the session picker');
+    await p.waitForFunction(() => document.querySelector('#tabBoard').textContent === 'quadro', null, { timeout: 5000 });
+    ok(/Sessões/.test(await p.locator('#boardView').innerText()) && /Tarefas/.test(await p.locator('#bdTasksCard').innerText()) && /Agentes/.test(await p.locator('#bdAgentsCard').innerText()), 'the board is translated (pt-BR)');
+    await p.click('#tabLive');
+    ok(await p.locator('#boardView').isHidden() && await p.locator('#task').isVisible(), 'the live tab is unchanged: the board lives in its own tab');
     if (OUT) await p.screenshot({ path: path.join(OUT, `board-${ENGINE}.png`), fullPage: true });
     ok(errors.filter((e) => !/404/.test(e)).length === 0, `board: no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
     await ctx.close();
@@ -166,10 +165,10 @@ try {
   {
     const { ctx, p, errors } = await open(390);
     await pick(p, SID.main);
+    await p.click('#tabBoard');
     await p.waitForSelector('#bdTasks .bd-col', { timeout: 5000 });
     await p.waitForSelector('#bdAgents .ctx-item', { timeout: 5000 });
     ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), '390px: the board has no horizontal scroll');
-    ok(await p.locator('#liveSide').isHidden() && await p.locator('#sessionField').isVisible(), '390px: the session picker stays, the side list is hidden');
     const tops = await p.locator('#bdTasks .bd-col').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
     ok(tops[0] < tops[1] && tops[1] < tops[2], '390px: the three columns stack');
     if (OUT) await p.screenshot({ path: path.join(OUT, `board-390-${ENGINE}.png`), fullPage: true });

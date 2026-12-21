@@ -144,7 +144,7 @@ Quão cheia está a conversa (com o pico e um gráfico ao longo da sessão), cad
 <tr>
 <td colspan="2" valign="top">
 <h3>Sessões, colunas de tarefas, agentes e pedidos de permissão</h3>
-A aba ao vivo lista todas as sessões na lateral (estado e progresso das tarefas), mostra a lista de tarefas em três colunas (Pendente, Em andamento, Concluída) com os cartões mudando de coluna enquanto o agente trabalha, e lista os subagentes da sessão com o que cada um está fazendo agora. Iniciado com <code>--answer</code>, mostra também cada pedido de permissão com <b>Permitir</b> e <b>Negar</b> (veja <a href="#responder-pedidos-de-permissão-pelo-painel">abaixo</a>).
+A aba <b>quadro</b> lista todas as sessões na lateral (estado e progresso das tarefas), mostra a lista de tarefas em três colunas (Pendente, Em andamento, Concluída) com os cartões mudando de coluna enquanto o agente trabalha, e lista os subagentes da sessão com o que cada um está fazendo agora. Iniciado com <code>--answer</code>, mostra também cada pedido de permissão com <b>Permitir</b> e <b>Negar</b> (veja <a href="#responder-pedidos-de-permissão-pelo-painel">abaixo</a>).
 </td>
 </tr>
 <tr>
@@ -191,7 +191,7 @@ Desligado por padrão. Do jeito que vem, o hook só anota: nunca escreve no stdo
 node server.mjs --answer        # ou INKWATCH_ANSWER=1
 ```
 
-Com `--answer`, quando o Claude Code vai pedir sua permissão, o pedido aparece no topo da aba ao vivo com a ferramenta, o comando (ou arquivo) e **Permitir** / **Negar**, e a sessão fica destacada na lista lateral.
+Com `--answer`, quando o Claude Code vai pedir sua permissão, o pedido aparece no topo da aba quadro com a ferramenta, o comando (ou arquivo) e **Permitir** / **Negar**, e a sessão fica destacada na lista lateral.
 
 - **A primeira resposta vale.** Responda no painel ou no terminal, o que estiver mais à mão. Se ninguém responder em 5 minutos, o painel desiste e o pedido segue no terminal.
 - **Só desta máquina.** Só um navegador na mesma máquina, aberto em `127.0.0.1`, consegue responder. Quem vê pelo Tailscale enxerga o pedido em modo leitura.

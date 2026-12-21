@@ -140,7 +140,7 @@ How full the conversation is (with the peak and a chart over the session), every
 <tr>
 <td colspan="2" valign="top">
 <h3>Sessions, task columns, agents and permission requests</h3>
-The live tab lists every session on the side (state and task progress), shows the task list as three columns (Pending, In progress, Done) whose cards move as the agent works, and lists the session's subagents with what each one is doing now. Started with <code>--answer</code>, it also shows each permission request with <b>Allow</b> and <b>Deny</b> (see <a href="#answering-permission-requests-from-the-panel">below</a>).
+The <b>board</b> tab lists every session on the side (state and task progress), shows the task list as three columns (Pending, In progress, Done) whose cards move as the agent works, and lists the session's subagents with what each one is doing now. Started with <code>--answer</code>, it also shows each permission request with <b>Allow</b> and <b>Deny</b> (see <a href="#answering-permission-requests-from-the-panel">below</a>).
 </td>
 </tr>
 <tr>
@@ -187,7 +187,7 @@ Off by default. Out of the box the hook only takes notes: it never writes to std
 node server.mjs --answer        # or INKWATCH_ANSWER=1
 ```
 
-With `--answer`, when Claude Code is about to ask you for permission, the request shows at the top of the live tab with the tool, the command (or file) and **Allow** / **Deny**, and its session is highlighted in the side list.
+With `--answer`, when Claude Code is about to ask you for permission, the request shows at the top of the board tab with the tool, the command (or file) and **Allow** / **Deny**, and its session is highlighted in the side list.
 
 - **The first answer wins.** Answer in the panel or in the terminal, whichever you reach first. If nobody answers within 5 minutes the panel lets go and the terminal prompt stays in charge.
 - **Only from this machine.** Only a browser on the same machine, opened at `127.0.0.1`, can answer. A viewer over Tailscale sees the request read-only.

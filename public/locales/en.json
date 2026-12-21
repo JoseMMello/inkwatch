@@ -4,6 +4,7 @@
   "app.tagline": "what your coding agent is doing, live, and only on this machine",
   "tabs.aria": "View",
   "tab.live": "live",
+  "tab.board": "board",
   "tab.context": "context",
   "tab.map": "map",
   "tab.setup": "setup",
