@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import { playwright, launchOpts, workspace, writeDemoLog, startServer, checker, SID, REPO } from './fixture.mjs';
+import { playwright, launchOpts, workspace, writeDemoLog, startServer, checker, SID, REPO, CTX } from './fixture.mjs';
 
 const ENGINE = process.argv[2] || 'chromium';
 const OUT = process.argv[3] || '';
@@ -192,6 +192,41 @@ try {
     await ctx.close();
   }
 
+  // ---------------- context: fill level, compactions, handovers ----------------
+  {
+    const { ctx, p, errors, external } = await page(1440);
+    await pick(p, SID.main);
+    await p.click('#tabContext');
+    await p.waitForSelector('#ctxMain .ctx-meter', { timeout: 5000 });
+    const main = await p.locator('#ctxMain').textContent();
+    ok(/36%/.test(main) && /71K of 200K tokens/.test(main), `main conversation: share and size of the last request ("${main.trim().slice(0, 60)}…")`);
+    ok(/200K is assumed/.test(main) && /peak\s*150K\s*\(75%\)/.test(main), 'says the window is assumed, and shows the peak');
+    ok(/plenty of room/.test(await p.locator('#ctxSum').textContent()) && /1 compaction/.test(await p.locator('#ctxSum').textContent()) && /1 handover/.test(await p.locator('#ctxSum').textContent()), 'header: level in words, compactions and handovers');
+    ok(await p.locator('#ctxChart .line').count() === 1 && await p.locator('#ctxChart .cut').count() === 1, 'chart: one line and the compaction mark');
+    await p.locator('#ctxChart').hover();
+    ok(/tokens/.test(await p.locator('#ctxTip').textContent()), 'chart: hovering shows the time and size of the nearest sample');
+    const comp = p.locator('#ctxComp .ctx-item');
+    ok(await comp.count() === 1 && /automatic/.test(await comp.textContent()) && /168K → 21K tokens/.test(await comp.textContent()), 'compaction: trigger and size before → after');
+    await comp.locator('summary').click();
+    ok((await comp.locator('pre').textContent()) === CTX.summary, 'compaction: the summary that was kept can be read');
+    const hand = p.locator('#ctxHand .ctx-item');
+    const text = await hand.textContent();
+    ok(await hand.count() === 1 && /squad-qa/.test(text) && /Test the banner/.test(text) && /finished/.test(text), 'handover: agent type, description and state');
+    ok(/sender at 64K \(32%\)/.test(text) && /agent peaked at 180K \(90%\)/.test(text), 'handover: how full the sender and the agent were');
+    ok(/compacted its own context 1 time/.test(text) && /reached 90% of its window/.test(text), 'handover: warns that the agent compacted and got close to full');
+    await hand.locator('summary', { hasText: 'What was sent' }).click();
+    const sent = await hand.locator('details', { hasText: 'What was sent' }).locator('pre').textContent();
+    ok(sent.startsWith('Review web/src/cart.ts') && !sent.includes('SECRET-HANDOVER-TOKEN'), 'handover: the prompt is shown with secrets redacted');
+    await hand.locator('summary', { hasText: 'What came back' }).click();
+    ok((await hand.locator('details', { hasText: 'What came back' }).locator('pre').textContent()) === CTX.report, 'handover: the report that came back');
+    if (OUT) await p.screenshot({ path: path.join(OUT, `e2e-context-${ENGINE}.png`), fullPage: true });
+    await pick(p, SID.rejected);
+    await p.waitForFunction(() => !document.querySelector('#ctxNone').hidden);
+    ok(/No transcript found/.test(await p.locator('#ctxNone').textContent()), 'a session without a transcript says so instead of showing zeros');
+    ok(errors.length === 0 && external.length === 0, `context: no console errors, nothing leaves the machine${errors.length ? ': ' + errors.join(' | ') : ''}`);
+    await ctx.close();
+  }
+
   // ---------------- widths and themes ----------------
   for (const [w, scheme] of [[1440, 'dark'], [1280, 'light'], [390, 'light']]) {
     const { ctx, p, errors } = await page(w, scheme);
@@ -203,6 +238,10 @@ try {
     await p.click('#tabSetup');
     await p.waitForSelector('#skillsList .skill');
     ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), `${w}px ${scheme}: no horizontal scroll (setup)`);
+    await p.click('#tabContext');
+    await p.waitForSelector('#ctxHand .ctx-item');
+    if (OUT) await p.screenshot({ path: path.join(OUT, `e2e-context-${w}-${scheme}-${ENGINE}.png`), fullPage: true });
+    ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), `${w}px ${scheme}: no horizontal scroll (context)`);
     ok(errors.length === 0, `${w}px ${scheme}: no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
     await ctx.close();
   }

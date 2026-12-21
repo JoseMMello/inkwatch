@@ -4,6 +4,7 @@
   "app.tagline": "what your coding agent is doing, live, and only on this machine",
   "tabs.aria": "View",
   "tab.live": "live",
+  "tab.context": "context",
   "tab.map": "map",
   "tab.setup": "setup",
   "session.label": "Session",
@@ -298,6 +299,76 @@
   "ed.created": "Created ✓",
   "ed.mapCreated": "Created ✓ The map shows up in the tab.",
   "ed.mapHint": "Fill in descriptions and links before saving (or later, in your editor).",
+  "ctx.title": "Context",
+  "ctx.explain": "How full the conversation is, when it was compacted and what the summary kept, and what was handed to each subagent and what came back. Read from the session transcript, on this machine.",
+  "ctx.loading": "reading the transcript…",
+  "ctx.noTranscript": "No transcript found for this session, so there is nothing to measure. It appears after the first answer of a session started with the hook installed.",
+  "ctx.level.room": "plenty of room",
+  "ctx.level.filling": "filling up",
+  "ctx.level.full": "almost full",
+  "ctx.sum.compactions": {
+    "one": "{n} compaction",
+    "other": "{n} compactions"
+  },
+  "ctx.sum.handovers": {
+    "one": "{n} handover",
+    "other": "{n} handovers"
+  },
+  "ctx.main.title": "Main conversation",
+  "ctx.main.empty": "No answer from the model in this session yet.",
+  "ctx.main.of": "{tokens} of {window} tokens in the last request",
+  "ctx.main.guessed": "The transcript does not say the model's window; {window} is assumed. Start the server with --context-window <tokens> to set it.",
+  "ctx.main.peak": "peak <b>{tokens}</b> ({pct})",
+  "ctx.chart.aria": "Context size over the session",
+  "ctx.chart.cut": "compaction",
+  "ctx.chart.tip": "{time} · {tokens} tokens",
+  "ctx.compactions.title": "Compactions",
+  "ctx.compactions.none": "This conversation was never compacted: nothing was summarised away.",
+  "ctx.compactions.drop": "{pre} → {post} tokens",
+  "ctx.compactions.kept": "the summary is <b>{pct}</b> of what was there",
+  "ctx.compactions.summary": {
+    "one": "What the summary kept ({n} character)",
+    "other": "What the summary kept ({n} characters)"
+  },
+  "ctx.trigger.auto": "automatic",
+  "ctx.trigger.manual": "manual (/compact)",
+  "ctx.trigger.unknown": "compacted",
+  "ctx.handovers.title": "Handovers",
+  "ctx.handovers.none": "No subagent was called in this session.",
+  "ctx.noDesc": "(no description)",
+  "ctx.message": "message to a running agent",
+  "ctx.state.done": "finished",
+  "ctx.state.running": "running",
+  "ctx.state.unknown": "no result seen",
+  "ctx.sent": {
+    "one": "What was sent ({n} character)",
+    "other": "What was sent ({n} characters)"
+  },
+  "ctx.back": {
+    "one": "What came back ({n} character)",
+    "other": "What came back ({n} characters)"
+  },
+  "ctx.followup": {
+    "one": "Sent later ({n} character)",
+    "other": "Sent later ({n} characters)"
+  },
+  "ctx.cut": "Showing the first {shown} of {n} characters.",
+  "ctx.fact.sender": "sender at <b>{tokens}</b> ({pct}) when it handed over",
+  "ctx.fact.subPeak": "agent peaked at <b>{tokens}</b> ({pct})",
+  "ctx.fact.turns": {
+    "one": "<b>{n}</b> model call",
+    "other": "<b>{n}</b> model calls"
+  },
+  "ctx.fact.took": "took <b>{time}</b>",
+  "ctx.flag.senderFull": "sender was at {pct} of its window when it wrote this",
+  "ctx.flag.subCompacted": {
+    "one": "the agent compacted its own context {n} time: it may have lost part of what it was told",
+    "other": "the agent compacted its own context {n} times: it may have lost part of what it was told"
+  },
+  "ctx.flag.subFull": "the agent reached {pct} of its window",
+  "ctx.flag.noReport": "finished without a report",
+  "ctx.flag.noPrompt": "the prompt was not found in the transcript",
+  "ctx.flag.noSummary": "summary not found in the transcript",
   "map.title": "Map",
   "map.titleNoFile": "Map (no system-map.json)",
   "map.trail": "session path",

@@ -10,6 +10,8 @@
 //   GET /api/setup?session=…      skills, subagents, CLAUDE.md/AGENTS.md and hooks (project + user)
 //   GET /api/skill?session=…&id=… content of a SKILL.md
 //   GET /api/insights?session=…[&why=1]  "why" (from the transcript), skill references, plan vs execution
+//   GET /api/context?session=…    "context" tab: how full the conversation is, compactions (with the summary that was
+//                                 kept) and what was handed to each subagent and came back (lib/context.mjs)
 //   GET /api/map?session=…        "map" tab: system-map.json (session root or up to 2 folders above), validation,
 //                                 layout, what the session did in each service and "possible drift"
 //   GET /api/map/agents?session=…&id=…  AGENTS.md of a map service (.md only, inside the map folder)
@@ -22,8 +24,9 @@ import os from 'node:os';
 import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
 import { scan, readSkill, saveSkill, createSkill, createMemory, Refused, CLAUDE_HOME } from './lib/setup.mjs';
-import { newSummary, learnEvent, computeInsights } from './lib/insights.mjs';
+import { newSummary, learnEvent, computeInsights, transcriptFor } from './lib/insights.mjs';
 import { WhyCache } from './lib/transcript.mjs';
+import { ContextCache, sessionContext } from './lib/context.mjs';
 import { mapForSession, readAgentsDoc, createMap, MapRefused } from './lib/sysmap.mjs';
 import { tr, BRAND } from './lib/cli-i18n.mjs';
 import { envv, dataDir } from './lib/paths.mjs';
@@ -51,6 +54,8 @@ usage: node server.mjs [options]
   --allow-frame <origin>  let this origin embed the dashboard in an iframe, e.g. http://100.x.y.z:4040
                           (INKWATCH_FRAME_ANCESTORS; several separated by spaces or commas)
   --require-key           require the key even on loopback (INKWATCH_REQUIRE_KEY=1; used by the tests)
+  --context-window <n>    context window of the model, in tokens (INKWATCH_CONTEXT_WINDOW); without it the
+                          "context" tab guesses 200k, or 1M once a session goes past 200k
   --allow-all-interfaces  allow --host 0.0.0.0 / :: (not recommended: prefer the Tailscale IP)`,
   `${NAME}: veja o que o Claude Code está fazendo e confira se fez certo
 uso: node server.mjs [opções]
@@ -60,11 +65,15 @@ uso: node server.mjs [opções]
   --allow-frame <origem>  deixa esta origem embutir o painel num iframe, ex.: http://100.x.y.z:4040
                           (INKWATCH_FRAME_ANCESTORS; várias separadas por espaço ou vírgula)
   --require-key           exige a chave mesmo no loopback (INKWATCH_REQUIRE_KEY=1; usado nos testes)
+  --context-window <n>    janela de contexto do modelo, em tokens (INKWATCH_CONTEXT_WINDOW); sem isso a aba
+                          "contexto" supõe 200k, ou 1M quando a sessão passa de 200k
   --allow-all-interfaces  permite --host 0.0.0.0 / :: (não recomendado: prefira o IP do Tailscale)`));
   process.exit(0);
 }
 const PORT = Number(opt('--port', 'PORT')) || 4777;
 const HOST = (opt('--host', 'HOST') || '127.0.0.1').trim().replace(/^\[|\]$/g, '');
+const CONTEXT_WINDOW = Number(opt('--context-window', 'CONTEXT_WINDOW')) || 0;
+if (CONTEXT_WINDOW && !(Number.isInteger(CONTEXT_WINDOW) && CONTEXT_WINDOW >= 1000)) { console.error(tr('--context-window expects a number of tokens, e.g. 200000', '--context-window espera um número de tokens, ex.: 200000')); process.exit(2); }
 const HOME_DIR = dataDir();
 const LOG = envv('LOG') || path.join(HOME_DIR, 'events.jsonl');
 const WILDCARD = ['0.0.0.0', '::', ''].includes(HOST);
@@ -145,6 +154,7 @@ function learn(line) {
   } catch {}
 }
 const whyCache = new WhyCache();
+const contextCache = new ContextCache();
 const PLAN_IGNORE = [path.join(CLAUDE_HOME, 'plans') + path.sep]; // the plan file itself is not "outside the plan"
 
 // ---------- log tail ----------
@@ -363,6 +373,16 @@ const server = http.createServer(async (req, res) => {
     if (!s) return send(res, UNKNOWN_SESSION.status, UNKNOWN_SESSION.body);
     try { return send(res, 200, computeInsights(s, { claudeHome: CLAUDE_HOME, sid, whyCache, withWhy: url.searchParams.get('why') === '1', planIgnore: PLAN_IGNORE })); }
     catch (e) { return fail500(res, e); }
+  }
+  if (url.pathname === '/api/context') {
+    const sid = url.searchParams.get('session') || '';
+    const s = sessions.get(sid);
+    if (!s) return send(res, UNKNOWN_SESSION.status, UNKNOWN_SESSION.body);
+    try {
+      const file = transcriptFor(s, sid, CLAUDE_HOME);
+      if (!file) return send(res, 200, { status: 'no-transcript' });
+      return send(res, 200, { status: 'ok', ...sessionContext(file, { claudeHome: CLAUDE_HOME, cache: contextCache, window: CONTEXT_WINDOW || undefined }) });
+    } catch (e) { return fail500(res, e); }
   }
   if (url.pathname === '/api/map') {
     const s = sessions.get(url.searchParams.get('session') || '');

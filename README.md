@@ -132,6 +132,13 @@ Project and user skills (what they are for, how often used), CLAUDE.md/AGENTS.md
 </tr>
 <tr>
 <td colspan="2" valign="top">
+<h3>Context and handovers</h3>
+How full the conversation is (with the peak and a chart over the session), every compaction with the summary that replaced the conversation, and every handover to a subagent: what was sent, what came back, how full the sender and the agent were, and a warning when the agent compacted its own context or finished without a report.
+<br><br><img src="docs/screenshots/context.png" alt="Context tab: fill level, a compaction with its summary and a handover to a subagent" width="760">
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
 <h3>Light, dark and your language</h3>
 Follows your system theme (or pick one), works on a phone, and speaks English or Brazilian Portuguese (auto-detected, switch in the header). No CDN, fonts bundled, no dependencies.
 <br><br><img src="docs/screenshots/live-dark.png" alt="Dark theme with a diff open" width="760">
@@ -150,9 +157,9 @@ Claude Code ──hook──▶ hook.mjs ──one JSON line per event──▶ 
 
 1. `install.sh` registers `hook.mjs` for the Claude Code hook events (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Notification`, `Stop`, `SubagentStop`, `SessionEnd`). It merges entries into the settings file, never replaces it, and keeps a backup.
 2. For each event the hook appends one compact line to `events.jsonl` (about 30 ms, mostly Node startup). It never writes to stdout, never fails, always exits 0, so it cannot get in the agent's way.
-3. `server.mjs` (Node, no dependencies) tails that file and streams it to the page over **Server-Sent Events**. Diffs, file contents, the "why" lines, skill references, plan vs execution and the map are computed on demand.
+3. `server.mjs` (Node, no dependencies) tails that file and streams it to the page over **Server-Sent Events**. Diffs, file contents, the "why" lines, skill references, plan vs execution, the context tab and the map are computed on demand.
 
-Options: `node server.mjs --help` (`--port`, `--host`, `--allow-frame`, `--alias`). Environment variables use the `INKWATCH_` prefix (`INKWATCH_PORT`, `INKWATCH_HOME`…); the older `AGENT_WATCH_` names still work. The data folder is `~/.inkwatch` (an existing `~/.agent-watch` from earlier versions is reused). CLI messages are in English, or Portuguese when your `LANG` starts with `pt`.
+Options: `node server.mjs --help` (`--port`, `--host`, `--allow-frame`, `--alias`, `--context-window`). Environment variables use the `INKWATCH_` prefix (`INKWATCH_PORT`, `INKWATCH_HOME`…); the older `AGENT_WATCH_` names still work. The data folder is `~/.inkwatch` (an existing `~/.agent-watch` from earlier versions is reused). CLI messages are in English, or Portuguese when your `LANG` starts with `pt`.
 
 <details>
 <summary><b>Use it with plan mode, step by step</b></summary>
@@ -223,6 +230,7 @@ The tab shows a layered graph (computed on the server, no library) with pan and 
 - **What is not recorded:** file contents and command output.
 - **Redaction:** obvious secrets in commands and texts (tokens, `password=`, `Authorization:`, long hex/base64, keys like `sk-…`, `ghp_…`, `AKIA…`) become `[redacted]`. It is a best-effort filter, not a guarantee.
 - The *why* lines are read by the server on demand from the transcript Claude Code itself writes, only from `.jsonl` files inside your Claude folder (`~/.claude`, symlinks resolved), and are never written to the log.
+- The **context** tab reads the same transcript, and the transcripts of the session's subagents next to it (`<session>/subagents/`), under the same rule. It shows the compaction summaries and the prompts and reports exchanged with subagents (redacted, cut at 16,000 to 24,000 characters); they are sent to the page on demand and never written to the log.
 - The page reads project files only to show them, only inside the session folder (symlinks pointing outside are refused), text up to 300 KB.
 - Writes from the Setup and map tabs need a per-run token, check the `Origin` and only create files inside the project (`.claude/skills/<name>/SKILL.md`, with a `.bak` before overwriting; `AGENTS.md`, `CLAUDE.md`, `system-map.json` only if they do not exist).
 - The log may contain paths and commands from your company's repositories: it lives outside any repo, but **never commit it** or attach it to a ticket. Delete it any time with `rm ~/.inkwatch/events.jsonl` (the page notices and starts over).
@@ -234,6 +242,7 @@ The tab shows a layered graph (computed on the server, no library) with pan and 
 - **"Opened by" labels** come from `CLAUDE_CODE_ENTRYPOINT`: `cli` (terminal), `sdk-cli` (`claude -p`), `sdk-ts`/`sdk-py` (Agent SDK), `claude-vscode`, `claude-desktop`, `claude-code-github-action`, `mcp`. Unknown values are shown raw.
 - Skill references, plan vs execution and drift are **heuristics** (text matching) and are labelled as such in the UI.
 - Subagent actions have no *why* (their text lives in another transcript).
+- **Context size** is what the model received on each request (input plus cached tokens), as written in the transcript. The transcript does not say the model's window, so the percentage assumes 200k tokens, or 1M once a session goes past 200k; set it with `--context-window <tokens>`. The page says when the window is assumed.
 - Hooks apply to **new** sessions only.
 
 ## Uninstall
