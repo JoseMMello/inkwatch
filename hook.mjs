@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 // inkwatch hook: reads the JSON Claude Code sends on stdin and appends ONE compact line to
-// events.jsonl. Never writes to stdout, never throws, always exits 0, so it never interferes with
-// the agent (on UserPromptSubmit/SessionStart stdout would become context).
+// events.jsonl. Never throws, always exits 0, and writes nothing to stdout, so it never interferes
+// with the agent (on UserPromptSubmit/SessionStart stdout would become context).
+//
+// One exception, and only when you ask for it: with the server started with --answer, a
+// PermissionRequest is also sent to the board and the hook waits for your Allow / Deny there. Then,
+// and only then, it prints the decision. Without --answer (no answer.json next to the log), with
+// the board closed, or when you answer in the terminal first, it prints nothing, as always.
 //
 // Where the log goes (first that is set):
 //   $INKWATCH_LOG  >  $INKWATCH_HOME/events.jsonl  >  <folder of this file>/events.jsonl
@@ -9,6 +14,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import http from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +22,8 @@ const done = () => process.exit(0);
 process.on('uncaughtException', done);
 process.on('unhandledRejection', done);
 // If stdin never closes, we do not hold up the agent.
-setTimeout(done, 3000).unref();
+const guard = setTimeout(done, 3000);
+guard.unref();
 
 function logPath() {
   const env = process.env;
@@ -100,7 +107,8 @@ function build(h) {
   if (tool) o.tool = tool;
   if (h.tool_use_id) o.tid = h.tool_use_id;
 
-  const isTool = ev === 'PreToolUse' || ev === 'PostToolUse' || ev === 'PostToolUseFailure';
+  // PermissionRequest carries tool_name and tool_input like PreToolUse (but no tool_use_id)
+  const isTool = ev === 'PreToolUse' || ev === 'PostToolUse' || ev === 'PostToolUseFailure' || ev === 'PermissionRequest';
   if (isTool) {
     if (FILE_TOOLS.has(tool)) {
       const f = fileOf(input);
@@ -205,6 +213,37 @@ function build(h) {
   return o;
 }
 
+// ---------- permission request: ask the board (only with --answer) ----------
+// The server writes answer.json { url, secret } next to the log while it runs with --answer.
+// The hook posts the request (the same redacted event it logs) and waits. Any failure, a missing
+// file, an unreachable server or no answer in time means no decision: the terminal prompt decides.
+const ASK_WAIT_MS = 5 * 60 * 1000 + 15000; // a little longer than the server holds a request
+const ASK_SKIP = new Set(['AskUserQuestion', 'ExitPlanMode']); // these need an edited input, not yes/no
+function askBoard(o, file) {
+  let conf;
+  try { conf = JSON.parse(fs.readFileSync(path.join(path.dirname(file), 'answer.json'), 'utf8')); } catch { return done(); }
+  let u;
+  try { u = new URL('/api/ask', conf.url); } catch { return done(); }
+  if (u.protocol !== 'http:' || typeof conf.secret !== 'string' || !conf.secret) return done();
+  clearTimeout(guard);
+  setTimeout(done, ASK_WAIT_MS).unref();
+  const body = JSON.stringify(o);
+  const req = http.request(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'X-Inkwatch-Ask': conf.secret } }, (res) => {
+    const parts = [];
+    res.on('data', (c) => parts.push(c));
+    res.on('error', done);
+    res.on('end', () => {
+      let behavior = null;
+      try { if (res.statusCode === 200) behavior = JSON.parse(Buffer.concat(parts).toString('utf8')).behavior; } catch {}
+      if (behavior !== 'allow' && behavior !== 'deny') return done();
+      const decision = behavior === 'allow' ? { behavior } : { behavior, message: 'Denied by the user on the inkwatch board.' };
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PermissionRequest', decision } }) + '\n', done);
+    });
+  });
+  req.on('error', done);
+  req.end(body);
+}
+
 // ---------- read stdin and write ----------
 const chunks = [];
 let size = 0;
@@ -219,10 +258,12 @@ process.stdin.on('end', () => {
     let h;
     try { h = JSON.parse(raw); } catch { return done(); }
     if (!h || typeof h !== 'object') return done();
-    const line = JSON.stringify(build(h)) + '\n';
+    const o = build(h);
+    const line = JSON.stringify(o) + '\n';
     const file = logPath();
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.appendFileSync(file, line, { mode: 0o600 });
+    if (o.ev === 'PermissionRequest' && o.tool && !ASK_SKIP.has(o.tool)) return askBoard(o, file);
   } catch {}
   done();
 });

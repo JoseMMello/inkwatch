@@ -23,7 +23,7 @@ que ele pulou, por onde passou no mapa do seu sistema, cada arquivo e comando, c
 
 <p align="center"><img src="docs/demo.gif" alt="Painel ao vivo do inkwatch: o agente planeja, edita arquivos, um teste falha e é corrigido, a lista de tarefas avança e um arquivo novo abre como diff" width="900"></p>
 
-**Conteúdo:** [Primeiros passos (5 minutos)](#primeiros-passos-5-minutos) · [Funcionalidades](#funcionalidades) · [Como funciona](#como-funciona) · [Ver de outra máquina (Tailscale)](#ver-de-outra-máquina-tailscale) · [Formato do mapa do sistema](#formato-do-mapa-do-sistema) · [Privacidade e segurança](#privacidade-e-segurança) · [Observações e limites](#observações-e-limites) · [Desinstalar](#desinstalar) · [Projetos parecidos](#projetos-parecidos) · [Licença](#licença)
+**Conteúdo:** [Primeiros passos (5 minutos)](#primeiros-passos-5-minutos) · [Funcionalidades](#funcionalidades) · [Como funciona](#como-funciona) · [Responder pedidos de permissão](#responder-pedidos-de-permissão-pelo-painel) · [Ver de outra máquina (Tailscale)](#ver-de-outra-máquina-tailscale) · [Formato do mapa do sistema](#formato-do-mapa-do-sistema) · [Privacidade e segurança](#privacidade-e-segurança) · [Observações e limites](#observações-e-limites) · [Desinstalar](#desinstalar) · [Projetos parecidos](#projetos-parecidos) · [Licença](#licença)
 
 ## Primeiros passos (5 minutos)
 
@@ -143,6 +143,12 @@ Quão cheia está a conversa (com o pico e um gráfico ao longo da sessão), cad
 </tr>
 <tr>
 <td colspan="2" valign="top">
+<h3>Sessões, colunas de tarefas, agentes e pedidos de permissão</h3>
+A aba ao vivo lista todas as sessões na lateral (estado e progresso das tarefas), mostra a lista de tarefas em três colunas (Pendente, Em andamento, Concluída) com os cartões mudando de coluna enquanto o agente trabalha, e lista os subagentes da sessão com o que cada um está fazendo agora. Iniciado com <code>--answer</code>, mostra também cada pedido de permissão com <b>Permitir</b> e <b>Negar</b> (veja <a href="#responder-pedidos-de-permissão-pelo-painel">abaixo</a>).
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
 <h3>Claro, escuro e no seu idioma</h3>
 Segue o tema do sistema (ou escolha um), funciona no celular e fala inglês ou português do Brasil (detectado sozinho, troca no topo). Sem CDN, fontes empacotadas, sem dependências.
 <br><br><img src="docs/screenshots/live-dark.png" alt="Tema escuro com um diff aberto" width="760">
@@ -159,11 +165,11 @@ Claude Code ──hook──▶ hook.mjs ──uma linha JSON por evento──�
                             ◀──/diff /file /api/*── (lê git e arquivos do projeto sob demanda)
 ```
 
-1. O `install.sh` registra o `hook.mjs` nos eventos de hook do Claude Code (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Notification`, `Stop`, `SubagentStop`, `SessionEnd`). Ele **junta** as entradas no arquivo de configuração, nunca o substitui, e faz backup.
+1. O `install.sh` registra o `hook.mjs` nos eventos de hook do Claude Code (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `Notification`, `Stop`, `SubagentStart`, `SubagentStop`, `SessionEnd`). Ele **junta** as entradas no arquivo de configuração, nunca o substitui, e faz backup.
 2. A cada evento o hook acrescenta uma linha compacta em `events.jsonl` (uns 30 ms, quase tudo o tempo de subir o Node). Nunca escreve no stdout, nunca falha, sempre sai com 0: não atrapalha o agente.
 3. O `server.mjs` (Node, sem dependências) acompanha o arquivo e manda para a página por **Server-Sent Events**. Diffs, conteúdo de arquivos, os "por quês", referências de skill, plano × execução e o mapa são calculados sob demanda.
 
-Opções: `node server.mjs --help` (`--port`, `--host`, `--allow-frame`, `--alias`, `--context-window`). As variáveis de ambiente usam o prefixo `INKWATCH_` (`INKWATCH_PORT`, `INKWATCH_HOME`…); os nomes antigos `AGENT_WATCH_` continuam valendo. A pasta de dados é `~/.inkwatch` (uma `~/.agent-watch` de versões anteriores é reaproveitada). As mensagens do terminal saem em inglês, ou em português quando o `LANG` começa com `pt`.
+Opções: `node server.mjs --help` (`--port`, `--host`, `--allow-frame`, `--alias`, `--context-window`, `--answer`). As variáveis de ambiente usam o prefixo `INKWATCH_` (`INKWATCH_PORT`, `INKWATCH_HOME`…); os nomes antigos `AGENT_WATCH_` continuam valendo. A pasta de dados é `~/.inkwatch` (uma `~/.agent-watch` de versões anteriores é reaproveitada). As mensagens do terminal saem em inglês, ou em português quando o `LANG` começa com `pt`.
 
 <details>
 <summary><b>Usar com o plan mode, passo a passo</b></summary>
@@ -176,6 +182,23 @@ Opções: `node server.mjs --help` (`--port`, `--host`, `--allow-frame`, `--alia
 
 No `claude -p` (headless) o `ExitPlanMode` não é oferecido ao modelo, então não há card Plano; pelo Agent SDK funciona normalmente.
 </details>
+
+## Responder pedidos de permissão pelo painel
+
+Desligado por padrão. Do jeito que vem, o hook só anota: nunca escreve no stdout e não consegue mudar o que o agente faz.
+
+```bash
+node server.mjs --answer        # ou INKWATCH_ANSWER=1
+```
+
+Com `--answer`, quando o Claude Code vai pedir sua permissão, o pedido aparece no topo da aba ao vivo com a ferramenta, o comando (ou arquivo) e **Permitir** / **Negar**, e a sessão fica destacada na lista lateral.
+
+- **A primeira resposta vale.** Responda no painel ou no terminal, o que estiver mais à mão. Se ninguém responder em 5 minutos, o painel desiste e o pedido segue no terminal.
+- **Só desta máquina.** Só um navegador na mesma máquina, aberto em `127.0.0.1`, consegue responder. Quem vê pelo Tailscale enxerga o pedido em modo leitura.
+- **Sem ninguém olhando, ninguém espera.** Sem painel aberto nesta máquina, o hook retorna na hora.
+- **Não vale para perguntas e planos.** `AskUserQuestion` e a aprovação de plano pedem mais que sim ou não, então ficam no terminal.
+- Enquanto roda, o servidor mantém `~/.inkwatch/answer.json` (endereço e um segredo por execução, legível só por você) para o hook encontrá-lo; o arquivo é removido ao sair.
+- Precisa da entrada `PermissionRequest` do hook: se você instalou o inkwatch antes desta funcionalidade, rode `./install.sh` de novo. Como em toda mudança de hook, vale para sessões novas.
 
 ## Ver de outra máquina (Tailscale)
 
@@ -247,6 +270,7 @@ A aba mostra um grafo em camadas (calculado no servidor, sem biblioteca) com pan
 - Referências de skill, plano × execução e drift são **heurísticas** (comparação de texto) e estão marcadas assim na interface.
 - Ações de subagente não têm *por quê* (o texto delas fica em outro transcript).
 - **O tamanho do contexto** é o que o modelo recebeu em cada requisição (tokens de entrada mais os de cache), como está no transcript. O transcript não informa a janela do modelo, então a porcentagem supõe 200k tokens, ou 1M quando a sessão passa de 200k; defina com `--context-window <tokens>`. A página avisa quando a janela é uma suposição.
+- Os **agentes** são lidos dos transcripts dos subagentes a cada poucos segundos. "Parado há um tempo" quer dizer que o agente não terminou e não escreveu nada por 5 minutos: um comando longo, uma espera, ou uma execução interrompida.
 - Os hooks valem só para sessões **novas**.
 
 ## Desinstalar

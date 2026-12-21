@@ -12,6 +12,10 @@
 //   GET /api/insights?session=…[&why=1]  "why" (from the transcript), skill references, plan vs execution
 //   GET /api/context?session=…    "context" tab: how full the conversation is, compactions (with the summary that was
 //                                 kept) and what was handed to each subagent and came back (lib/context.mjs)
+//   GET /api/agents?session=…     "board" tab: the session's subagents, their state and what each one did last
+//   POST /api/ask                 (hook only, with the secret from <data folder>/answer.json) a permission request
+//                                 waiting for an answer; only with --answer (lib/asks.mjs)
+//   POST /api/ask/answer          the panel's Allow / Deny: page token, and only from this machine
 //   GET /api/map?session=…        "map" tab: system-map.json (session root or up to 2 folders above), validation,
 //                                 layout, what the session did in each service and "possible drift"
 //   GET /api/map/agents?session=…&id=…  AGENTS.md of a map service (.md only, inside the map folder)
@@ -26,7 +30,8 @@ import crypto from 'node:crypto';
 import { scan, readSkill, saveSkill, createSkill, createMemory, Refused, CLAUDE_HOME } from './lib/setup.mjs';
 import { newSummary, learnEvent, computeInsights, transcriptFor } from './lib/insights.mjs';
 import { WhyCache } from './lib/transcript.mjs';
-import { ContextCache, sessionContext } from './lib/context.mjs';
+import { ContextCache, sessionContext, sessionAgents } from './lib/context.mjs';
+import { Asks } from './lib/asks.mjs';
 import { mapForSession, readAgentsDoc, createMap, MapRefused } from './lib/sysmap.mjs';
 import { tr, BRAND } from './lib/cli-i18n.mjs';
 import { envv, dataDir } from './lib/paths.mjs';
@@ -56,6 +61,8 @@ usage: node server.mjs [options]
   --require-key           require the key even on loopback (INKWATCH_REQUIRE_KEY=1; used by the tests)
   --context-window <n>    context window of the model, in tokens (INKWATCH_CONTEXT_WINDOW); without it the
                           "context" tab guesses 200k, or 1M once a session goes past 200k
+  --answer                let the board answer the agent's permission requests (Allow / Deny). Off by default
+                          (INKWATCH_ANSWER=1). Only a browser on this machine, at 127.0.0.1, can answer.
   --allow-all-interfaces  allow --host 0.0.0.0 / :: (not recommended: prefer the Tailscale IP)`,
   `${NAME}: veja o que o Claude Code está fazendo e confira se fez certo
 uso: node server.mjs [opções]
@@ -67,6 +74,8 @@ uso: node server.mjs [opções]
   --require-key           exige a chave mesmo no loopback (INKWATCH_REQUIRE_KEY=1; usado nos testes)
   --context-window <n>    janela de contexto do modelo, em tokens (INKWATCH_CONTEXT_WINDOW); sem isso a aba
                           "contexto" supõe 200k, ou 1M quando a sessão passa de 200k
+  --answer                deixa o quadro responder os pedidos de permissão do agente (Permitir / Negar).
+                          Desligado por padrão (INKWATCH_ANSWER=1). Só um navegador nesta máquina, em 127.0.0.1, responde.
   --allow-all-interfaces  permite --host 0.0.0.0 / :: (não recomendado: prefira o IP do Tailscale)`));
   process.exit(0);
 }
@@ -76,6 +85,7 @@ const CONTEXT_WINDOW = Number(opt('--context-window', 'CONTEXT_WINDOW')) || 0;
 if (CONTEXT_WINDOW && !(Number.isInteger(CONTEXT_WINDOW) && CONTEXT_WINDOW >= 1000)) { console.error(tr('--context-window expects a number of tokens, e.g. 200000', '--context-window espera um número de tokens, ex.: 200000')); process.exit(2); }
 const HOME_DIR = dataDir();
 const LOG = envv('LOG') || path.join(HOME_DIR, 'events.jsonl');
+const ANSWER = flag('--answer', 'ANSWER');
 const WILDCARD = ['0.0.0.0', '::', ''].includes(HOST);
 if (WILDCARD && !flag('--allow-all-interfaces', 'ALLOW_ALL_INTERFACES')) {
   console.error(tr(`Refused: --host ${HOST || '(empty)'} would listen on every interface (coffee-shop Wi-Fi included).
@@ -151,7 +161,34 @@ function learn(line) {
       if (sessions.size > MAX_SESSIONS) sessions.delete(sessions.keys().next().value); // oldest go first
     }
     learnEvent(s, e);
+    asks.learn(e);
   } catch {}
+}
+
+// ---------- permission requests answered on the board (--answer) ----------
+// The hook finds the server through <folder of the log>/answer.json { url, secret }, written here
+// and removed on exit. Without the file the hook never waits and never answers.
+const isLocalAddr = (a) => /^(::ffff:)?127\./.test(a || '') || a === '::1';
+const localClient = (req) => isLocalAddr(req.socket.remoteAddress) && isLoopback((req.headers.host || '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase());
+const asks = new Asks({ onChange: () => pushAsks() });
+const ASK_FILE = path.join(path.dirname(LOG), 'answer.json');
+const ASK_SECRET = crypto.randomBytes(24).toString('hex');
+const asksData = (res) => JSON.stringify({ on: ANSWER, can: ANSWER && !!res.iwLocal, list: asks.list() });
+function pushAsks() { for (const res of clients) res.write(`event: asks\ndata: ${asksData(res)}\n\n`); }
+function dropAskFile() {
+  try { if (JSON.parse(fs.readFileSync(ASK_FILE, 'utf8')).secret === ASK_SECRET) fs.unlinkSync(ASK_FILE); } catch {}
+}
+async function handleAsk(req, res) {
+  const got = String(req.headers['x-inkwatch-ask'] || '');
+  if (!ANSWER || got.length !== ASK_SECRET.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(ASK_SECRET))) return send(res, 403, E('ask.forbidden', 'not allowed'));
+  let e;
+  try { e = JSON.parse(await readBody(req, 64 * 1024)); } catch { return send(res, 400, E('json.invalid', 'invalid JSON')); }
+  // nobody on this machine has the board open: do not hold the agent, the terminal prompt answers
+  if (![...clients].some((c) => c.iwLocal)) return send(res, 200, { behavior: null });
+  const a = asks.open(e);
+  res.on('close', () => { if (a.id && !res.writableEnded) asks.close(a.id, null); });
+  const behavior = await a.done;
+  if (!res.destroyed) send(res, 200, { behavior });
 }
 const whyCache = new WhyCache();
 const contextCache = new ContextCache();
@@ -335,6 +372,8 @@ const server = http.createServer(async (req, res) => {
   const host = (req.headers.host || '').replace(/:\d+$/, '').toLowerCase().replace(/\.$/, '');
   if (!WILDCARD && !HOSTS.has(host)) return send(res, 403, E('host.forbidden', 'host not allowed'));
   const url = new URL(req.url, 'http://inkwatch.local');
+  // the hook has no access key: it proves itself with the secret from answer.json instead
+  if (req.method === 'POST' && url.pathname === '/api/ask') return handleAsk(req, res);
   const auth = authorized(req, url);
   if (!auth.ok) {
     const wantsPage = req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html');
@@ -346,8 +385,10 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive', ...SEC });
     readNew(); // everything up to `offset` goes in the backlog; the rest arrives through the tail, no duplicates
+    res.iwLocal = localClient(req);
     res.write(`event: hello\ndata: ${JSON.stringify({ log: LOG })}\n\n`);
     for (const l of backlog()) res.write(`event: ev\ndata: ${l}\n\n`);
+    res.write(`event: asks\ndata: ${asksData(res)}\n\n`);
     res.write('event: ready\ndata: {}\n\n');
     clients.add(res);
     const ping = setInterval(() => res.write(': ping\n\n'), 15000);
@@ -382,6 +423,16 @@ const server = http.createServer(async (req, res) => {
       const file = transcriptFor(s, sid, CLAUDE_HOME);
       if (!file) return send(res, 200, { status: 'no-transcript' });
       return send(res, 200, { status: 'ok', ...sessionContext(file, { claudeHome: CLAUDE_HOME, cache: contextCache, window: CONTEXT_WINDOW || undefined }) });
+    } catch (e) { return fail500(res, e); }
+  }
+  if (url.pathname === '/api/agents') {
+    const sid = url.searchParams.get('session') || '';
+    const s = sessions.get(sid);
+    if (!s) return send(res, UNKNOWN_SESSION.status, UNKNOWN_SESSION.body);
+    try {
+      const file = transcriptFor(s, sid, CLAUDE_HOME);
+      if (!file) return send(res, 200, { status: 'no-transcript', agents: [] });
+      return send(res, 200, { status: 'ok', agents: sessionAgents(file, { claudeHome: CLAUDE_HOME, cache: contextCache }) });
     } catch (e) { return fail500(res, e); }
   }
   if (url.pathname === '/api/map') {
@@ -443,6 +494,13 @@ async function handleWrite(req, res, url) {
   if (!/^application\/json\b/.test(req.headers['content-type'] || '')) return send(res, 415, E('json.required', 'use application/json'));
   try {
     const body = JSON.parse(await readBody(req) || '{}');
+    if (url.pathname === '/api/ask/answer') {
+      if (!ANSWER) return send(res, 403, E('ask.off', 'Answering from the board is off: start the server with --answer.'));
+      if (!localClient(req)) return send(res, 403, E('ask.localonly', 'Only a browser on the same machine, at 127.0.0.1, can answer.'));
+      if (body.behavior !== 'allow' && body.behavior !== 'deny') return send(res, 400, E('ask.badanswer', 'The answer must be allow or deny.'));
+      if (!asks.answer(body.id, body.behavior)) return send(res, 404, E('ask.gone', 'This request was already answered or is gone.'));
+      return send(res, 200, { ok: true });
+    }
     const s = sessions.get(body.session || '');
     const root = s && s.root;
     if (!root) return send(res, UNKNOWN_SESSION.status, UNKNOWN_SESSION.body);
@@ -471,7 +529,18 @@ server.listen(PORT, WILDCARD ? undefined : HOST, () => {
     console.log(`  ${base}/?k=${KEY}`);
     for (const a of ALIASES) console.log(`  http://${a}:${PORT}/?k=${KEY}`);
   }
+  if (ANSWER) {
+    try {
+      fs.mkdirSync(path.dirname(ASK_FILE), { recursive: true, mode: 0o700 });
+      fs.writeFileSync(ASK_FILE, JSON.stringify({ url: `http://${urlHost(WILDCARD ? '127.0.0.1' : HOST)}:${PORT}`, secret: ASK_SECRET, pid: process.pid }) + '\n', { mode: 0o600 });
+      fs.chmodSync(ASK_FILE, 0o600);
+      console.log(tr(`answering permission requests from the board is ON (only from a browser on this machine, at 127.0.0.1)`, `responder pedidos de permissão pelo quadro está LIGADO (só de um navegador nesta máquina, em 127.0.0.1)`));
+    } catch (e) { console.error(tr(`could not write ${ASK_FILE}: ${e.message}`, `não deu para escrever ${ASK_FILE}: ${e.message}`)); }
+  }
   if (FRAME.length) console.log(tr(`may be embedded in an iframe by: ${FRAME.join(' ')}`, `pode ser embutido em iframe por: ${FRAME.join(' ')}`));
   // Tests wait for the "log:" line, whatever the language.
   console.log(`log: ${LOG}${fs.existsSync(LOG) ? '' : tr(' (does not exist yet: it appears when the first hook runs)', ' (ainda não existe: aparece quando o primeiro hook rodar)')}`);
 });
+
+process.on('exit', dropAskFile);
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(0));

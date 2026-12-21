@@ -23,7 +23,7 @@ where it touched your system map, every file and command, with diffs.</p>
 
 <p align="center"><img src="docs/demo.gif" alt="inkwatch live view: the agent plans, edits files, a test fails and is fixed, the task list fills up and a new file opens as a diff" width="900"></p>
 
-**Contents:** [Getting started (5 minutes)](#getting-started-5-minutes) · [Features](#features) · [How it works](#how-it-works) · [Remote viewing over Tailscale](#remote-viewing-over-tailscale) · [System map format](#system-map-format) · [Privacy & security](#privacy--security) · [Notes and limits](#notes-and-limits) · [Uninstall](#uninstall) · [Similar projects](#similar-projects) · [License](#license)
+**Contents:** [Getting started (5 minutes)](#getting-started-5-minutes) · [Features](#features) · [How it works](#how-it-works) · [Answering permission requests](#answering-permission-requests-from-the-panel) · [Remote viewing over Tailscale](#remote-viewing-over-tailscale) · [System map format](#system-map-format) · [Privacy & security](#privacy--security) · [Notes and limits](#notes-and-limits) · [Uninstall](#uninstall) · [Similar projects](#similar-projects) · [License](#license)
 
 ## Getting started (5 minutes)
 
@@ -139,6 +139,12 @@ How full the conversation is (with the peak and a chart over the session), every
 </tr>
 <tr>
 <td colspan="2" valign="top">
+<h3>Sessions, task columns, agents and permission requests</h3>
+The live tab lists every session on the side (state and task progress), shows the task list as three columns (Pending, In progress, Done) whose cards move as the agent works, and lists the session's subagents with what each one is doing now. Started with <code>--answer</code>, it also shows each permission request with <b>Allow</b> and <b>Deny</b> (see <a href="#answering-permission-requests-from-the-panel">below</a>).
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
 <h3>Light, dark and your language</h3>
 Follows your system theme (or pick one), works on a phone, and speaks English or Brazilian Portuguese (auto-detected, switch in the header). No CDN, fonts bundled, no dependencies.
 <br><br><img src="docs/screenshots/live-dark.png" alt="Dark theme with a diff open" width="760">
@@ -155,11 +161,11 @@ Claude Code ──hook──▶ hook.mjs ──one JSON line per event──▶ 
                             ◀──/diff /file /api/*── (reads git and project files on demand)
 ```
 
-1. `install.sh` registers `hook.mjs` for the Claude Code hook events (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Notification`, `Stop`, `SubagentStop`, `SessionEnd`). It merges entries into the settings file, never replaces it, and keeps a backup.
+1. `install.sh` registers `hook.mjs` for the Claude Code hook events (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `Notification`, `Stop`, `SubagentStart`, `SubagentStop`, `SessionEnd`). It merges entries into the settings file, never replaces it, and keeps a backup.
 2. For each event the hook appends one compact line to `events.jsonl` (about 30 ms, mostly Node startup). It never writes to stdout, never fails, always exits 0, so it cannot get in the agent's way.
 3. `server.mjs` (Node, no dependencies) tails that file and streams it to the page over **Server-Sent Events**. Diffs, file contents, the "why" lines, skill references, plan vs execution, the context tab and the map are computed on demand.
 
-Options: `node server.mjs --help` (`--port`, `--host`, `--allow-frame`, `--alias`, `--context-window`). Environment variables use the `INKWATCH_` prefix (`INKWATCH_PORT`, `INKWATCH_HOME`…); the older `AGENT_WATCH_` names still work. The data folder is `~/.inkwatch` (an existing `~/.agent-watch` from earlier versions is reused). CLI messages are in English, or Portuguese when your `LANG` starts with `pt`.
+Options: `node server.mjs --help` (`--port`, `--host`, `--allow-frame`, `--alias`, `--context-window`, `--answer`). Environment variables use the `INKWATCH_` prefix (`INKWATCH_PORT`, `INKWATCH_HOME`…); the older `AGENT_WATCH_` names still work. The data folder is `~/.inkwatch` (an existing `~/.agent-watch` from earlier versions is reused). CLI messages are in English, or Portuguese when your `LANG` starts with `pt`.
 
 <details>
 <summary><b>Use it with plan mode, step by step</b></summary>
@@ -172,6 +178,23 @@ Options: `node server.mjs --help` (`--port`, `--host`, `--allow-frame`, `--alias
 
 In `claude -p` (headless) `ExitPlanMode` is not offered to the model, so there is no Plan card; through the Agent SDK it works normally.
 </details>
+
+## Answering permission requests from the panel
+
+Off by default. Out of the box the hook only takes notes: it never writes to stdout and cannot change what the agent does.
+
+```bash
+node server.mjs --answer        # or INKWATCH_ANSWER=1
+```
+
+With `--answer`, when Claude Code is about to ask you for permission, the request shows at the top of the live tab with the tool, the command (or file) and **Allow** / **Deny**, and its session is highlighted in the side list.
+
+- **The first answer wins.** Answer in the panel or in the terminal, whichever you reach first. If nobody answers within 5 minutes the panel lets go and the terminal prompt stays in charge.
+- **Only from this machine.** Only a browser on the same machine, opened at `127.0.0.1`, can answer. A viewer over Tailscale sees the request read-only.
+- **Nobody watching, nobody waiting.** With no panel open on this machine the hook returns at once.
+- **Not for questions and plans.** `AskUserQuestion` and plan approval need more than yes or no, so they stay in the terminal.
+- While it runs, the server keeps `~/.inkwatch/answer.json` (address and a per-run secret, readable only by you) so the hook can find it; the file is removed on exit.
+- Needs the `PermissionRequest` hook entry: if you installed inkwatch before this feature, run `./install.sh` again. As with any hook change, it applies to new sessions.
 
 ## Remote viewing over Tailscale
 
@@ -243,6 +266,7 @@ The tab shows a layered graph (computed on the server, no library) with pan and 
 - Skill references, plan vs execution and drift are **heuristics** (text matching) and are labelled as such in the UI.
 - Subagent actions have no *why* (their text lives in another transcript).
 - **Context size** is what the model received on each request (input plus cached tokens), as written in the transcript. The transcript does not say the model's window, so the percentage assumes 200k tokens, or 1M once a session goes past 200k; set it with `--context-window <tokens>`. The page says when the window is assumed.
+- **Agents** are read from the subagent transcripts every few seconds. "Quiet" means the agent has not finished and wrote nothing for 5 minutes: a long command, a wait, or a run that was cut off.
 - Hooks apply to **new** sessions only.
 
 ## Uninstall

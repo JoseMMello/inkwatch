@@ -1,6 +1,7 @@
 // End-to-end test of plan vs execution, the "why" lines and skill references, against the scripted
 // demo-shop session (test/fixture.mjs).
 //   node test/features.mjs [chromium|webkit] [screenshot-folder]
+import fs from 'node:fs';
 import path from 'node:path';
 import { playwright, launchOpts, workspace, writeDemoLog, startServer, checker, SID } from './fixture.mjs';
 
@@ -22,7 +23,8 @@ async function open(width = 1440) {
   await p.waitForSelector('#conn.on', { timeout: 8000 });
   return { ctx, p, errors };
 }
-const pick = async (p, sid) => { await p.selectOption('#session', sid); await p.waitForTimeout(700); };
+// wide live tab: the side list is the session picker; elsewhere the select in the header
+const pick = async (p, sid) => { if (await p.locator('#session').isVisible()) await p.selectOption('#session', sid); else await p.click(`#bdSess button[data-sid="${sid}"]`); await p.waitForTimeout(700); };
 
 try {
   {
@@ -85,8 +87,8 @@ try {
 
     // ---------- task + skill: warning on the task chip ----------
     await pick(p, SID.skillTask);
-    await p.waitForSelector('#task .todos li .badge.b-warn', { timeout: 5000 });
-    const tw = await p.locator('#task .todos li .badge.b-warn').allTextContents();
+    await p.waitForSelector('#bdTasks .bd-card .badge.b-warn', { timeout: 5000 });
+    const tw = await p.locator('#bdTasks .bd-card .badge.b-warn').allTextContents();
     ok(['pagination.md', 'naming.md', 'style.md'].every((f) => tw.some((x) => x.includes(f))) && !tw.some((x) => x.includes('errors.md')), `task chip lists the references not opened (${tw.length})`);
 
     // ---------- rejected plan ----------
@@ -118,6 +120,60 @@ try {
     ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), '390px: no horizontal scroll with plan, warnings and whys');
     if (OUT) await p.screenshot({ path: path.join(OUT, `features-390-${ENGINE}.png`), fullPage: true });
     ok(errors.length === 0, `390px: no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+    await ctx.close();
+  }
+  {
+    // ---------- live tab: session list, task columns, live agents ----------
+    const { ctx, p, errors } = await open();
+    await pick(p, SID.main);
+    await p.waitForSelector('#bdTasks .bd-col', { timeout: 5000 });
+    const heads = (await p.locator('#bdTasks .bd-col h3').allTextContents()).map((t) => t.replace(/\d+$/, '').trim());
+    ok(heads.join('|') === 'Pending|In progress|Done', `three task columns: ${heads.join(', ')}`);
+    const perCol = await p.locator('#bdTasks .bd-col').evaluateAll((els) => els.map((el) => el.querySelectorAll('.bd-card').length));
+    ok(perCol.reduce((a, b) => a + b, 0) === 5, `the 5 tasks are on the board (${perCol.join(' / ')})`);
+    ok(/^\d\/5$/.test(await p.locator('#bdTaskCount').textContent()), `progress in the card head: ${await p.locator('#bdTaskCount').textContent()}`);
+    ok(await p.locator('#bdSess button').count() === Object.keys(SID).length, 'every session is in the side list');
+    ok(await p.locator('#bdSess button[aria-current="true"]').count() === 1, 'the session on display is marked');
+    await p.waitForSelector('#bdAgents .ctx-item', { timeout: 5000 });
+    const agent = await p.locator('#bdAgents .ctx-item').first().innerText();
+    ok(/squad-qa/.test(agent) && /Test the banner/.test(agent) && /finished/.test(agent) && /Read/.test(agent), `agent listed with type, description, state and last tool: ${agent.replace(/\s+/g, ' ').slice(0, 90)}`);
+    ok(await p.locator('#bdAsksCard').isHidden() && /--answer/.test(await p.locator('#bdHint').textContent()), 'no permission requests, and the hint says how to turn answering on');
+    // a task moves column live, without a reload
+    const before = perCol.join('/');
+    const moved = { ts: new Date().toISOString(), sid: SID.main, ev: 'PostToolUse', tool: 'TodoWrite', tid: 'board-move', ok: true, cwd: ws.SHOP, proj: ws.SHOP, todos: ['a', 'b', 'c', 'd', 'e'].map((t, i) => ({ t, s: i < 2 ? 'completed' : i === 2 ? 'in_progress' : 'pending', a: 'Doing c' })) };
+    fs.appendFileSync(ws.LOG, JSON.stringify(moved) + '\n');
+    await p.waitForFunction(() => document.querySelector('#bdTaskCount').textContent === '2/5', null, { timeout: 5000 });
+    const after = await p.locator('#bdTasks .bd-col').evaluateAll((els) => els.map((el) => el.querySelectorAll('.bd-card').length));
+    ok(after.join('/') === '2/1/2' && /Doing c/.test(await p.locator('#bdTasks .bd-col.in_progress').innerText()), `cards moved live (${before} -> ${after.join('/')})`);
+    // side list switches the session; a session without tasks or agents explains itself
+    await p.click(`#bdSess button[data-sid="${SID.xss}"]`);
+    await p.waitForFunction(() => !document.querySelector('#bdTasks .bd-col'), null, { timeout: 5000 });
+    ok(await p.inputValue('#session') === SID.xss, 'clicking a session in the side list selects it');
+    ok(/No task list in this session/.test(await p.locator('#bdTasks').innerText()), 'empty state for tasks');
+    await p.waitForFunction(() => /transcript|subagents/.test(document.querySelector('#bdAgents').textContent), null, { timeout: 5000 });
+    ok(await p.locator('#bdAgents .ctx-item').count() === 0, `empty state for agents: ${(await p.locator('#bdAgents').innerText()).trim()}`);
+    ok((await p.evaluate(async () => (await fetch('/api/agents?session=nope')).status)) === 404, '/api/agents: unknown session is 404');
+    await p.selectOption('#lang', 'pt-BR');
+    await p.waitForFunction(() => /Sessões/.test(document.querySelector('#liveSide').textContent), null, { timeout: 5000 });
+    ok(/Tarefas/.test(await p.locator('#bdTasksCard').innerText()) && /Agentes/.test(await p.locator('#bdAgentsCard').innerText()), 'sessions, tasks and agents are translated (pt-BR)');
+    ok(await p.locator('#sessionField').isHidden(), 'wide live tab: the side list replaces the session picker');
+    await p.click('#tabContext');
+    ok(await p.locator('#sessionField').isVisible(), 'other tabs keep the session picker');
+    if (OUT) await p.screenshot({ path: path.join(OUT, `board-${ENGINE}.png`), fullPage: true });
+    ok(errors.filter((e) => !/404/.test(e)).length === 0, `board: no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, p, errors } = await open(390);
+    await pick(p, SID.main);
+    await p.waitForSelector('#bdTasks .bd-col', { timeout: 5000 });
+    await p.waitForSelector('#bdAgents .ctx-item', { timeout: 5000 });
+    ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), '390px: the board has no horizontal scroll');
+    ok(await p.locator('#liveSide').isHidden() && await p.locator('#sessionField').isVisible(), '390px: the session picker stays, the side list is hidden');
+    const tops = await p.locator('#bdTasks .bd-col').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    ok(tops[0] < tops[1] && tops[1] < tops[2], '390px: the three columns stack');
+    if (OUT) await p.screenshot({ path: path.join(OUT, `board-390-${ENGINE}.png`), fullPage: true });
+    ok(errors.length === 0, `390px board: no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
     await ctx.close();
   }
 } finally {
