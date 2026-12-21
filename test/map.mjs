@@ -57,8 +57,7 @@ async function open(width, scheme = 'light', locale = 'en-US') {
   await p.waitForSelector('#conn.on', { timeout: 8000 });
   return { ctx, p, errors };
 }
-// wide live tab: the side list is the session picker; elsewhere the select in the header
-const pick = async (p, sid) => { if (await p.locator('#session').isVisible()) await p.selectOption('#session', sid); else await p.click(`#bdSess button[data-sid="${sid}"]`); await p.waitForTimeout(400); };
+const pick = async (p, sid) => { await p.selectOption('#session', sid); await p.waitForTimeout(400); };
 const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 
 try {

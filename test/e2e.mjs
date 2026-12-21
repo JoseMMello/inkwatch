@@ -31,8 +31,7 @@ async function page(width, scheme = 'light', locale = 'en-US') {
   await p.waitForTimeout(300);
   return { ctx, p, errors, external };
 }
-// wide live tab: the side list is the session picker; elsewhere the select in the header
-const pick = async (p, sid) => { if (await p.locator('#session').isVisible()) await p.selectOption('#session', sid); else await p.click(`#bdSess button[data-sid="${sid}"]`); await p.waitForTimeout(350); };
+const pick = async (p, sid) => { await p.selectOption('#session', sid); await p.waitForTimeout(350); };
 
 try {
   // ---------------- live ----------------
@@ -54,7 +53,7 @@ try {
     const cart = p.locator('#tree .file[data-path$="/web/src/cart.ts"]');
     ok(/edited ×2/.test(await cart.textContent()) && /read/.test(await cart.textContent()), 'cart.ts: edited ×2 and read');
     ok(/free-shipping banner/.test(await p.locator('#prompt').textContent()), 'Now card shows the last request');
-    ok(await p.locator('#bdTasks .bd-card').count() === 5 && /all done/.test(await p.locator('#task .current-task').textContent()), 'task list: 5 items, all done');
+    ok(await p.locator('#task .todos li').count() === 5 && /all done/.test(await p.locator('#task .current-task').textContent()), 'task list: 5 items, all done');
     ok(/ago/.test(await p.locator('#ago').textContent()), `last action shows relative time ("${(await p.locator('#ago').textContent()).trim()}")`);
     ok(/tests pass/.test(await p.locator('#timeline .row.kind-stop').first().textContent()), 'end of turn shows the final message');
 
@@ -76,7 +75,7 @@ try {
     await p.click('#fReads'); await p.waitForTimeout(150);
     ok(await p.locator('#timeline .row .verb', { hasText: /^read$/ }).count() === 0, '"hide reads" filter');
     await p.click('#fReads');
-    const used = p.locator('#bdTasks .bd-card .badge.b-skill');
+    const used = p.locator('#task .todos li .badge.b-skill');
     ok(await used.count() === 1 && /used api-conventions/.test(await used.textContent()), 'task shows the skill used while it was in progress');
 
     ok(errors.length === 0, `no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
@@ -163,9 +162,9 @@ try {
     await p.click('#tabLive');
     await pick(p, SID.pending);
     await p.waitForTimeout(400);
-    const sug = await p.locator('#bdTasks .bd-card .badge.b-suggest').allTextContents();
+    const sug = await p.locator('#task .todos li .badge.b-suggest').allTextContents();
     ok(sug.some((x) => /tests-first/.test(x)), `pending tests task gets "suggestion: tests-first" (${sug.join(', ')})`);
-    ok(!/suggestion/.test(await p.locator('#bdTasks .bd-card', { hasText: 'footer' }).textContent()), 'unrelated task gets no suggestion');
+    ok(!/suggestion/.test(await p.locator('#task .todos li', { hasText: 'footer' }).textContent()), 'unrelated task gets no suggestion');
     ok(errors.length === 0, `Setup: no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
 
     const token = await p.locator('meta[name="iw-token"]').getAttribute('content');
