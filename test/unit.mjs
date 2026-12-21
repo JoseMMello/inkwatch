@@ -566,3 +566,122 @@ test('examples/demo-shop/system-map.json is valid and maps paths to services', (
   assert.equal(serviceFor('/f/payments-stub/server.mjs', pre), 'payments');
   assert.equal(serviceFor('/f/docs/style.md', pre), null);
 });
+
+// ---------------- context ----------------
+import { ContextReader, ContextCache, sessionContext, subagentFiles, windowFor, usageTokens, clip, DEFAULT_WINDOW, LARGE_WINDOW } from '../lib/context.mjs';
+
+const ctxAt = (min) => new Date(Date.UTC(2026, 0, 1, 10, min)).toISOString();
+const ctxSay = (min, id, tokens, content, extra = {}) => line({ type: 'assistant', timestamp: ctxAt(min), message: { id, role: 'assistant', model: 'claude-test', usage: { input_tokens: 5, cache_read_input_tokens: tokens - 105, cache_creation_input_tokens: 100, output_tokens: 999 }, content }, ...extra });
+
+test('usageTokens and windowFor: what was sent, and the window when the transcript does not say it', () => {
+  assert.equal(usageTokens({ input_tokens: 4, cache_read_input_tokens: 67913, cache_creation_input_tokens: 1017, output_tokens: 2350 }), 68934);
+  assert.equal(usageTokens(null), 0);
+  assert.deepEqual(windowFor('claude-x', 150000), { window: DEFAULT_WINDOW, guessed: true });
+  assert.deepEqual(windowFor('claude-x', 250000), { window: LARGE_WINDOW, guessed: true }, 'past 200k it can only be the large window');
+  assert.deepEqual(windowFor('claude-x[1m]', 10), { window: LARGE_WINDOW, guessed: false });
+  assert.deepEqual(windowFor('claude-x', 250000, 500000), { window: 500000, guessed: false }, '--context-window wins');
+});
+
+test('clip: redacts before cutting and keeps the full size', () => {
+  const c = clip('token=abcdefghijklmnopqrstuvwxyz0123456789 ' + 'x'.repeat(100), 30);
+  assert.ok(!c.text.includes('abcdefghijklmnop'), c.text);
+  assert.ok(c.text.endsWith('…') && c.chars > 100);
+  assert.deepEqual(clip(undefined, 10), { text: '', chars: 0 });
+});
+
+test('ContextReader: size per request, compaction with its summary, handover and its result', () => {
+  const T = tmp();
+  const f = path.join(T, 's.jsonl');
+  fs.writeFileSync(f,
+    ctxSay(1, 'm1', 40000, [{ type: 'text', text: 'a' }])
+    + ctxSay(1, 'm1', 40000, [{ type: 'tool_use', id: 'r1', name: 'Read', input: {} }])       // same message: counted once
+    + ctxSay(2, 'm2', 150000, [{ type: 'text', text: 'b' }])
+    + line({ type: 'assistant', isApiErrorMessage: true, timestamp: ctxAt(3), message: { id: 'e', usage: { input_tokens: 0 }, content: [{ type: 'text', text: 'API Error' }] } })
+    + ctxSay(3, 'side', 999999, [{ type: 'text', text: 'subagent line' }], { isSidechain: true })
+    + line({ type: 'system', subtype: 'compact_boundary', timestamp: ctxAt(4), compactMetadata: { trigger: 'auto', preTokens: 168000, postTokens: 21000 } })
+    + line({ type: 'user', isCompactSummary: true, timestamp: ctxAt(4), message: { role: 'user', content: 'SUMMARY password=hunter2hunter2' } })
+    + ctxSay(5, 'm3', 64000, [{ type: 'tool_use', id: 'toolu_h1', name: 'Agent', input: { subagent_type: 'squad-dev', description: 'Build it', prompt: 'Do the task. api_key=SUPERSECRETVALUE123' } }])
+    + ctxSay(5, 'm3', 64000, [{ type: 'tool_use', id: 'toolu_sm', name: 'SendMessage', input: { to: 'squad-dev', message: 'also fix QA-1' } }])
+    + line({ type: 'user', timestamp: ctxAt(9), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_h1', content: [{ type: 'text', text: 'STATUS: DONE' }] }] }, toolUseResult: { status: 'completed', agentId: 'abc123', totalTokens: 5000, totalDurationMs: 60000 } })
+    + line({ type: 'user', timestamp: ctxAt(9), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'r1', content: 'not a handover' }] }, toolUseResult: { filePath: '/x' } }));
+  const r = new ContextReader(f);
+  r.update();
+  assert.equal(r.turns, 3, 'three requests: the repeated id, the API error and the sidechain line do not count');
+  assert.equal(r.tokens, 64000);
+  assert.equal(r.peak, 150000);
+  assert.equal(r.model, 'claude-test');
+  assert.deepEqual(r.points.map((p) => p[1]), [40000, 150000, 21000, 64000], 'the drop of the compaction is a sample too');
+  assert.equal(r.compactions.length, 1);
+  assert.deepEqual([r.compactions[0].trigger, r.compactions[0].pre, r.compactions[0].post], ['auto', 168000, 21000]);
+  assert.ok(r.compactions[0].summary.startsWith('SUMMARY') && !r.compactions[0].summary.includes('hunter2'), 'summary kept, secrets redacted');
+  const h = r.handovers.get('toolu_h1');
+  assert.deepEqual([h.type, h.desc, h.fromTokens, h.status, h.agentId, h.result, h.ms], ['squad-dev', 'Build it', 64000, 'completed', 'abc123', 'STATUS: DONE', 60000]);
+  assert.ok(h.prompt.startsWith('Do the task.') && !h.prompt.includes('SUPERSECRET'), 'prompt kept, secrets redacted');
+  assert.deepEqual(r.messages.map((m) => [m.to, m.text]), [['squad-dev', 'also fix QA-1']]);
+  // incremental: only what is appended is read
+  fs.appendFileSync(f, ctxSay(10, 'm4', 70000, [{ type: 'text', text: 'c' }]));
+  r.update();
+  assert.deepEqual([r.turns, r.tokens, r.peak], [4, 70000, 150000]);
+  // a background launch answers with a notice, which is not the report
+  fs.appendFileSync(f, ctxSay(11, 'm5', 71000, [{ type: 'tool_use', id: 'toolu_h2', name: 'Agent', input: { prompt: 'bg' } }])
+    + line({ type: 'user', timestamp: ctxAt(11), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_h2', content: [{ type: 'text', text: 'launched' }] }] }, toolUseResult: { isAsync: true, status: 'async_launched', agentId: 'bg1' } }));
+  r.update();
+  const b = r.handovers.get('toolu_h2');
+  assert.deepEqual([b.type, b.status, b.async, b.result], ['general-purpose', 'async_launched', true, '']);
+});
+
+test('ContextReader: a long session keeps a bounded number of samples and the real peak', () => {
+  const T = tmp();
+  const f = path.join(T, 's.jsonl');
+  let text = '';
+  for (let i = 0; i < 2000; i++) text += ctxSay(i % 60, 'm' + i, i === 777 ? 180000 : 1000 + i, [{ type: 'text', text: 'x' }]);
+  fs.writeFileSync(f, text);
+  const r = new ContextReader(f);
+  r.update();
+  assert.ok(r.points.length <= 600, String(r.points.length));
+  assert.deepEqual([r.turns, r.peak, r.tokens], [2000, 180000, 2999]);
+  assert.equal(r.points[r.points.length - 1][1], 2999, 'the last sample is the current size');
+});
+
+test('sessionContext: joins each handover with the subagent transcript; refuses files outside ~/.claude', () => {
+  const T = tmp();
+  const home = path.join(T, 'claude');
+  const proj = path.join(home, 'projects', 'p');
+  const f = path.join(proj, 'sess-0001.jsonl');
+  const subs = path.join(proj, 'sess-0001', 'subagents');
+  fs.mkdirSync(subs, { recursive: true });
+  fs.writeFileSync(f,
+    ctxSay(1, 'm1', 50000, [{ type: 'tool_use', id: 'toolu_a', name: 'Agent', input: { subagent_type: 'squad-qa', description: 'Test it', prompt: 'Test against the contract' } }])
+    + line({ type: 'user', timestamp: ctxAt(2), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_a', content: [{ type: 'text', text: 'launched' }] }] }, toolUseResult: { isAsync: true, status: 'async_launched', agentId: 'aaa111' } }));
+  const subLine = (o) => line({ isSidechain: true, agentId: 'aaa111', ...o });
+  fs.writeFileSync(path.join(subs, 'agent-aaa111.jsonl'),
+    subLine({ type: 'user', timestamp: ctxAt(2), message: { role: 'user', content: 'Test against the contract' } })
+    + subLine({ type: 'user', isMeta: true, timestamp: ctxAt(2), message: { role: 'user', content: 'injected skill text' } })
+    + subLine({ type: 'assistant', timestamp: ctxAt(3), message: { id: 's1', model: 'claude-sub', usage: { input_tokens: 190000 }, content: [{ type: 'text', text: 'looking' }] } })
+    + subLine({ type: 'system', subtype: 'compact_boundary', timestamp: ctxAt(4), compactMetadata: { trigger: 'auto', preTokens: 195000, postTokens: 9000 } })
+    + subLine({ type: 'user', timestamp: ctxAt(5), message: { role: 'user', content: 'Retest QA-1' } })
+    + subLine({ type: 'assistant', timestamp: ctxAt(6), message: { id: 's2', model: 'claude-sub', usage: { input_tokens: 20000 }, content: [{ type: 'text', text: 'last words' }] } })
+    + subLine({ type: 'assistant', timestamp: ctxAt(6), message: { id: 's2', model: 'claude-sub', usage: { input_tokens: 20000 }, content: [{ type: 'tool_use', id: 'hb', name: 'SubagentHandback', input: { message: 'VERDICT: FAIL\nQA-1 still fails' } }] } }));
+  fs.writeFileSync(path.join(subs, 'agent-aaa111.meta.json'), JSON.stringify({ agentType: 'squad-qa', description: 'Test it', toolUseId: 'toolu_a', finished: true }));
+  // an agent whose call is not in the main transcript, and one that points outside ~/.claude
+  fs.writeFileSync(path.join(subs, 'agent-bbb222.jsonl'), subLine({ type: 'user', timestamp: ctxAt(7), message: { role: 'user', content: 'orphan prompt' } })
+    + subLine({ type: 'assistant', timestamp: ctxAt(8), message: { id: 'o1', usage: { input_tokens: 3000 }, content: [{ type: 'text', text: 'orphan answer' }] } }));
+  fs.writeFileSync(path.join(subs, 'agent-bbb222.meta.json'), JSON.stringify({ agentType: 'Explore', description: 'Look around', finished: false }));
+  fs.writeFileSync(path.join(T, 'outside.jsonl'), subLine({ type: 'user', message: { role: 'user', content: 'MUST-NOT-APPEAR' } }));
+  fs.symlinkSync(path.join(T, 'outside.jsonl'), path.join(subs, 'agent-ccc333.jsonl'));
+  fs.writeFileSync(path.join(subs, 'notes.txt'), 'ignored');
+
+  assert.deepEqual(subagentFiles(fs.realpathSync(f), home).map((a) => a.id), ['aaa111', 'bbb222']);
+  const c = sessionContext(fs.realpathSync(f), { claudeHome: home, cache: new ContextCache() });
+  assert.ok(!JSON.stringify(c).includes('MUST-NOT-APPEAR'));
+  assert.deepEqual([c.main.tokens, c.main.window, c.main.windowGuessed], [50000, DEFAULT_WINDOW, true]);
+  assert.equal(c.handovers.length, 2);
+  const [qa, orphan] = c.handovers;
+  assert.deepEqual([qa.tid, qa.type, qa.agentId, qa.fromTokens], ['toolu_a', 'squad-qa', 'aaa111', 50000]);
+  assert.deepEqual([qa.sub.peak, qa.sub.tokens, qa.sub.turns, qa.sub.finished, qa.sub.model], [190000, 20000, 2, true, 'claude-sub']);
+  assert.equal(qa.sub.report, 'VERDICT: FAIL\nQA-1 still fails', 'the handback wins over the last text');
+  assert.deepEqual(qa.sub.compactions.map((x) => [x.pre, x.post]), [[195000, 9000]]);
+  assert.deepEqual(qa.sub.followups.map((x) => x.text), ['Retest QA-1'], 'what was sent later, without injected text');
+  assert.deepEqual([orphan.tid, orphan.type, orphan.prompt, orphan.sub.report, orphan.sub.finished], [null, 'Explore', 'orphan prompt', 'orphan answer', false]);
+});
+

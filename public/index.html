@@ -504,6 +504,42 @@ dialog.editor::backdrop { background: color-mix(in srgb, #1c1e24 45%, transparen
   .map-grid, .map-grid.with-side { grid-template-columns: 1fr; }
   .map-head .zoom, #mapFit { display: none; }
 }
+
+/* ---------- context ---------- */
+.ctx-none { margin: 0 4px 22px; }
+.ctx-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.ctx-grid .ctx-wide { grid-column: 1 / -1; }
+.ctx-fill { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+.ctx-fill .big { font: 400 40px/1 var(--hand); }
+.ctx-fill .of { color: var(--muted); font-size: 13.5px; font-weight: 700; }
+.ctx-meter { height: 16px; margin: 10px 0 6px; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.ctx-meter i { display: block; height: 100%; background: var(--ink); border-radius: 0 4px 4px 0; }
+.ctx-note { margin: 0; font-size: 12.5px; color: var(--muted); }
+.ctx-facts { display: flex; gap: 4px 14px; flex-wrap: wrap; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.ctx-facts b { color: var(--text); font-weight: 800; }
+.ctx-chart { position: relative; margin-top: 14px; }
+.ctx-chart svg { display: block; width: 100%; height: 150px; overflow: visible; }
+.ctx-chart .line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ctx-chart .grid { stroke: color-mix(in srgb, var(--ink) 18%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ctx-chart .cut { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.ctx-chart .cross { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ctx-axis { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.ctx-ymax { position: absolute; top: -4px; left: 0; font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--surface); padding-right: 4px; }
+.ctx-tip { position: absolute; top: 0; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 2px 8px; border: 2px solid var(--ink); border-radius: 9px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.ctx-legend { margin: 6px 0 0; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.ctx-legend i { width: 18px; border-top: 1.5px dashed var(--ink); }
+.ctx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ctx-item { border: 2px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: var(--radius-sm); padding: 10px 12px; min-width: 0; }
+.ctx-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.ctx-head time { font: 12.5px var(--mono); color: var(--muted); }
+.ctx-head b { font-weight: 800; overflow-wrap: anywhere; }
+.ctx-head .badge { background: var(--p-purple); }
+.ctx-head .pill { font-size: 11.5px; padding: 0 8px; }
+.ctx-flags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.ctx-item details { margin-top: 8px; }
+.ctx-item details > summary { cursor: pointer; font-weight: 800; font-size: 13px; color: var(--muted); }
+.ctx-item pre { margin: 6px 0 0; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24em; overflow: auto; }
+@media (max-width: 900px) { .ctx-grid { grid-template-columns: 1fr; } }
 </style>
 <meta name="iw-token" content="__INKWATCH_TOKEN__">
 <meta name="iw-name" content="__AW_NAME__">
@@ -517,6 +553,7 @@ dialog.editor::backdrop { background: color-mix(in srgb, #1c1e24 45%, transparen
     </div>
     <div class="tabs" role="tablist" aria-label="View" data-i18n-aria="tabs.aria">
       <button role="tab" id="tabLive" aria-selected="true" data-i18n="tab.live">live</button>
+      <button role="tab" id="tabContext" aria-selected="false" data-i18n="tab.context">context</button>
       <button role="tab" id="tabMap" aria-selected="false" data-i18n="tab.map">map</button>
       <button role="tab" id="tabSetup" aria-selected="false" data-i18n="tab.setup">setup</button>
     </div>
@@ -601,6 +638,30 @@ dialog.editor::backdrop { background: color-mix(in srgb, #1c1e24 45%, transparen
       <div class="body" id="diffBody"></div>
     </section>
   </div>
+  </div>
+
+  <div id="contextView" hidden>
+    <div class="card setup-head">
+      <h2 data-i18n="ctx.title">Context</h2>
+      <span class="path" id="ctxPath"></span>
+      <div class="sum" id="ctxSum"></div>
+      <p class="setup-explain" data-i18n="ctx.explain">How full the conversation is, when it was compacted and what the summary kept, and what was handed to each subagent and what came back. Read from the session transcript, on this machine.</p>
+    </div>
+    <p class="empty ctx-none" id="ctxNone" hidden></p>
+    <div class="ctx-grid" id="ctxGrid">
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="ctx.main.title">Main conversation</h2><span class="count" id="ctxModel"></span></div>
+        <div class="pad" id="ctxMain"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="ctx.compactions.title">Compactions</h2><span class="count" id="ctxCompCount"></span></div>
+        <div class="pad" id="ctxComp"></div>
+      </section>
+      <section class="card ctx-wide">
+        <div class="card-head"><h2 data-i18n="ctx.handovers.title">Handovers</h2><span class="count" id="ctxHandCount"></span></div>
+        <div class="pad" id="ctxHand"></div>
+      </section>
+    </div>
   </div>
 
   <div id="mapView" hidden>
@@ -1321,6 +1382,7 @@ function renderAll() {
   refreshDiffWhy();
   if (tab === 'setup') { renderSetup(); return; }
   if (tab === 'map') { renderMap(); return; }
+  if (tab === 'context') { renderContext(); return; }
   renderWhere(s);
   renderNow(s);
   renderPlan(s);
@@ -1538,7 +1600,7 @@ function diffHtml(text, kind, notes = []) {
 }
 
 // ---------- interaction ----------
-$('session').onchange = (ev) => { current = ev.target.value; follow = false; $('follow').setAttribute('aria-pressed', 'false'); limit = 400; if (selFile) closeDiff(); scheduleInsights(0, true); if (tab === 'map') scheduleMap(0, true); render(); };
+$('session').onchange = (ev) => { current = ev.target.value; follow = false; $('follow').setAttribute('aria-pressed', 'false'); limit = 400; if (selFile) closeDiff(); scheduleInsights(0, true); if (tab === 'map') scheduleMap(0, true); if (tab === 'context') scheduleContext(0, true); render(); };
 $('follow').onclick = () => {
   follow = !follow; $('follow').setAttribute('aria-pressed', String(follow));
   if (follow) { const a = activeSession(); if (a && a !== current) { current = a; if (selFile) closeDiff(); } }
@@ -1682,20 +1744,160 @@ function setTab(t) {
   tab = t;
   $('tabLive').setAttribute('aria-selected', String(t === 'live'));
   $('tabMap').setAttribute('aria-selected', String(t === 'map'));
+  $('tabContext').setAttribute('aria-selected', String(t === 'context'));
   $('tabSetup').setAttribute('aria-selected', String(t === 'setup'));
   $('liveView').hidden = t !== 'live';
   $('mapView').hidden = t !== 'map';
+  $('contextView').hidden = t !== 'context';
   $('setupView').hidden = t !== 'setup';
   // there is a single content/diff panel: it lives in the open tab
   if (t === 'map') $('mapSide').prepend($('diffPanel'));
   else if ($('diffPanel').parentNode !== $('main')) $('main').appendChild($('diffPanel'));
   if (t === 'setup') loadSetup(true);
   if (t === 'map') scheduleMap(0, true);
+  if (t === 'context') scheduleContext(0, true);
   render();
 }
 $('tabLive').onclick = () => setTab('live');
 $('tabMap').onclick = () => setTab('map');
+$('tabContext').onclick = () => setTab('context');
 $('tabSetup').onclick = () => setTab('setup');
+
+// ---------- context: fill level, compactions, handovers (/api/context, from the transcript) ----------
+let ctxData = null, ctxText = '', ctxFor = null, ctxBuilt = {};
+let ctxTimer = 0, ctxBusy = false, ctxAgain = false;
+function scheduleContext(delay = 2000, now = false) {
+  if (now) { clearTimeout(ctxTimer); ctxTimer = 0; }
+  if (!ctxTimer) ctxTimer = setTimeout(() => { ctxTimer = 0; loadContext(); }, delay);
+}
+async function loadContext() {
+  const sid = current;
+  if (!sid || !ready) return;
+  if (ctxBusy) { ctxAgain = true; return; }
+  ctxBusy = true;
+  try {
+    const r = await awFetch(`/api/context?session=${encodeURIComponent(sid)}`);
+    const text = await r.text();
+    if (sid === current && (text !== ctxText || ctxFor !== sid)) {
+      ctxFor = sid; ctxText = text;
+      try { ctxData = r.ok ? JSON.parse(text) : { status: 'error', error: srvMsg(JSON.parse(text)) }; } catch { ctxData = { status: 'error', error: t('err.status', { status: r.status }) }; }
+      render();
+    }
+  } catch {}
+  ctxBusy = false;
+  if (ctxAgain) { ctxAgain = false; scheduleContext(300); }
+}
+setInterval(() => { if (tab === 'context' && current) scheduleContext(0); }, 15000);
+
+const CTX_WARN = 0.6, CTX_FULL = 0.85; // share of the window from which the fill is called out
+const tok = (n) => new Intl.NumberFormat(LANG, { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
+const pct = (n, of) => new Intl.NumberFormat(LANG, { style: 'percent', maximumFractionDigits: 0 }).format(of ? Math.min(n / of, 9.99) : 0);
+// Replace the content only when it changed, and keep the <details> the reader had open.
+function ctxSet(id, html) {
+  if (ctxBuilt[id] === html) return;
+  const el = $(id);
+  const open = new Set([...el.querySelectorAll('details[open]')].map((d) => d.dataset.k));
+  el.innerHTML = html; ctxBuilt[id] = html;
+  for (const d of el.querySelectorAll('details')) if (open.has(d.dataset.k)) d.open = true;
+}
+function ctxLevel(share) {
+  if (share >= CTX_FULL) return `<span class="pill no">${esc(t('ctx.level.full'))}</span>`;
+  if (share >= CTX_WARN) return `<span class="pill info">${esc(t('ctx.level.filling'))}</span>`;
+  return `<span class="pill ok">${esc(t('ctx.level.room'))}</span>`;
+}
+const ctxFold = (key, k, text, chars) => `<details data-k="${esc(k)}"><summary>${esc(t(key, { n: chars }))}</summary><pre>${esc(text)}</pre>${chars > text.length && text.endsWith('…') ? `<p class="ctx-note">${esc(t('ctx.cut', { shown: text.length, n: chars }))}</p>` : ''}</details>`;
+
+function ctxChart(m, comps) {
+  const pts = m.series || [];
+  if (pts.length < 2) return '';
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0], span = Math.max(1, t1 - t0);
+  const top = Math.max(1, ...pts.map((p) => p[1]), ...comps.map((c) => c.pre || 0));
+  const X = (ts) => ((ts - t0) / span) * 1000, Y = (v) => 100 - (v / top) * 100;
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('');
+  const cuts = comps.filter((c) => c.ts >= t0 && c.ts <= t1).map((c) => `<line class="cut" x1="${X(c.ts).toFixed(1)}" x2="${X(c.ts).toFixed(1)}" y1="0" y2="100"/>`).join('');
+  return `<div class="ctx-chart" id="ctxChart"><span class="ctx-ymax">${esc(tok(top))}</span>
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="${esc(t('ctx.chart.aria'))}">
+      <line class="grid" x1="0" x2="1000" y1="0" y2="0"/><line class="grid" x1="0" x2="1000" y1="50" y2="50"/><line class="grid" x1="0" x2="1000" y1="100" y2="100"/>
+      ${cuts}<path class="line" d="${d}"/><line class="cross" id="ctxCross" x1="0" x2="0" y1="0" y2="100" visibility="hidden"/></svg>
+    <div class="ctx-tip" id="ctxTip" hidden></div></div>
+  <div class="ctx-axis"><span>${esc(hhmm(t0))}</span><span>${esc(hhmm(t1))}</span></div>
+  ${cuts ? `<p class="ctx-legend"><i></i>${esc(t('ctx.chart.cut'))}</p>` : ''}`;
+}
+// Crosshair + tooltip: the sample nearest to the pointer.
+$('ctxMain').addEventListener('pointermove', (ev) => {
+  const box = $('ctxChart'), pts = ctxData && ctxData.main && ctxData.main.series;
+  if (!box || !pts || pts.length < 2 || !ev.target.closest('#ctxChart')) return;
+  const r = box.getBoundingClientRect();
+  const ts = pts[0][0] + Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)) * (pts[pts.length - 1][0] - pts[0][0]);
+  let best = pts[0];
+  for (const p of pts) if (Math.abs(p[0] - ts) < Math.abs(best[0] - ts)) best = p;
+  const x = (best[0] - pts[0][0]) / Math.max(1, pts[pts.length - 1][0] - pts[0][0]);
+  const cross = $('ctxCross'), tip = $('ctxTip');
+  cross.setAttribute('x1', x * 1000); cross.setAttribute('x2', x * 1000); cross.setAttribute('visibility', 'visible');
+  tip.hidden = false; tip.style.left = `${Math.min(92, Math.max(8, x * 100))}%`;
+  tip.textContent = t('ctx.chart.tip', { time: hhmmss(best[0]), tokens: tok(best[1]) });
+});
+$('ctxMain').addEventListener('pointerleave', () => { const c = $('ctxCross'), tip = $('ctxTip'); if (c) c.setAttribute('visibility', 'hidden'); if (tip) tip.hidden = true; });
+
+function ctxHandover(h, i, main) {
+  const sub = h.sub;
+  const flags = [];
+  const flag = (key, p) => flags.push(`<span class="badge b-warn">${esc(t(key, p))}</span>`);
+  const state = sub ? (sub.finished ? 'done' : 'running') : (h.status && h.status !== 'async_launched' ? 'done' : 'unknown');
+  const report = (sub && sub.report) || h.result || '';
+  const reportChars = (sub && sub.report ? sub.reportChars : h.resultChars) || 0;
+  if (h.fromTokens && main.window && h.fromTokens / main.window >= CTX_FULL) flag('ctx.flag.senderFull', { pct: pct(h.fromTokens, main.window) });
+  if (sub && sub.compactions.length) flag('ctx.flag.subCompacted', { n: sub.compactions.length });
+  if (sub && sub.window && sub.peak / sub.window >= CTX_FULL) flag('ctx.flag.subFull', { pct: pct(sub.peak, sub.window) });
+  if (state === 'done' && !report) flag('ctx.flag.noReport');
+  if (!h.promptChars) flag('ctx.flag.noPrompt');
+  const facts = [];
+  if (h.fromTokens) facts.push(th('ctx.fact.sender', { tokens: tok(h.fromTokens), pct: pct(h.fromTokens, main.window) }));
+  if (sub && sub.peak) facts.push(th('ctx.fact.subPeak', { tokens: tok(sub.peak), pct: pct(sub.peak, sub.window) }));
+  if (sub && sub.turns) facts.push(th('ctx.fact.turns', { n: sub.turns }));
+  if (sub && sub.end > sub.start) facts.push(th('ctx.fact.took', { time: dur(sub.end - sub.start) }));
+  if (sub && sub.model) facts.push(esc(sub.model));
+  const k = h.tid || h.agentId || String(i);
+  const ups = sub ? sub.followups.map((f, n) => ctxFold('ctx.followup', `${k}:f${n}`, f.text, f.chars)).join('') : '';
+  return `<li class="ctx-item"><div class="ctx-head"><time>${esc(hhmmss(h.ts))}</time><span class="badge">${esc(h.type)}</span><b>${esc(h.desc || t('ctx.noDesc'))}</b>
+      <span class="pill ${state === 'done' ? 'ok' : 'info'}">${esc(t('ctx.state.' + state))}</span></div>
+    ${facts.length ? `<ul class="ctx-facts">${facts.map((f) => `<li>${f}</li>`).join('')}</ul>` : ''}
+    ${flags.length ? `<div class="ctx-flags">${flags.join('')}</div>` : ''}
+    ${h.promptChars ? ctxFold('ctx.sent', `${k}:p`, h.prompt, h.promptChars) : ''}${ups}
+    ${report ? ctxFold('ctx.back', `${k}:r`, report, reportChars) : ''}</li>`;
+}
+
+function renderContext() {
+  const s = S.get(current);
+  const d = ctxFor === current ? ctxData : null;
+  $('ctxPath').textContent = s ? (s.root || '') : t('sessions.none');
+  const none = $('ctxNone');
+  const msg = !s ? t('sessions.none') : !d ? t('ctx.loading') : d.status === 'no-transcript' ? t('ctx.noTranscript') : d.status !== 'ok' ? (d.error || t('err.generic')) : '';
+  none.hidden = !msg; none.textContent = msg;
+  $('ctxGrid').hidden = !!msg;
+  if (msg) { $('ctxSum').innerHTML = ''; return; }
+  const m = d.main, comps = d.compactions || [], hands = d.handovers || [], msgs = d.messages || [];
+  const share = m.window ? m.tokens / m.window : 0;
+  $('ctxSum').innerHTML = `${ctxLevel(share)}<span class="pill">${esc(t('ctx.sum.compactions', { n: comps.length }))}</span><span class="pill">${esc(t('ctx.sum.handovers', { n: hands.length }))}</span>`;
+  $('ctxModel').textContent = m.model || '';
+  ctxSet('ctxMain', !m.turns ? `<p class="empty" style="margin:0">${esc(t('ctx.main.empty'))}</p>` : `
+    <div class="ctx-fill"><span class="big">${esc(pct(m.tokens, m.window))}</span><span class="of">${esc(t('ctx.main.of', { tokens: tok(m.tokens), window: tok(m.window) }))}</span>${ctxLevel(share)}</div>
+    <div class="ctx-meter" role="meter" aria-valuemin="0" aria-valuemax="${m.window}" aria-valuenow="${m.tokens}" aria-label="${esc(t('ctx.main.title'))}"><i style="width:${Math.min(100, share * 100).toFixed(1)}%"></i></div>
+    ${m.windowGuessed ? `<p class="ctx-note">${esc(t('ctx.main.guessed', { window: tok(m.window) }))}</p>` : ''}
+    <ul class="ctx-facts"><li>${th('ctx.main.peak', { tokens: tok(m.peak), pct: pct(m.peak, m.window) })}</li><li>${th('ctx.fact.turns', { n: m.turns })}</li></ul>
+    ${ctxChart(m, comps)}`);
+  $('ctxCompCount').textContent = comps.length ? String(comps.length) : '';
+  ctxSet('ctxComp', !comps.length ? `<p class="empty" style="margin:0">${esc(t('ctx.compactions.none'))}</p>` : `<ol class="ctx-list">${comps.map((c, i) => `
+    <li class="ctx-item"><div class="ctx-head"><time>${esc(hhmmss(c.ts))}</time><span class="pill">${esc(has('ctx.trigger.' + c.trigger) ? t('ctx.trigger.' + c.trigger) : (c.trigger || t('ctx.trigger.unknown')))}</span>
+      ${c.pre ? `<b>${esc(t('ctx.compactions.drop', { pre: tok(c.pre), post: tok(c.post) }))}</b>` : ''}</div>
+      ${c.pre && c.post ? `<ul class="ctx-facts"><li>${th('ctx.compactions.kept', { pct: pct(c.post, c.pre) })}</li></ul>` : ''}
+      ${c.chars ? ctxFold('ctx.compactions.summary', `c${i}`, c.summary, c.chars) : `<div class="ctx-flags"><span class="badge b-warn">${esc(t('ctx.flag.noSummary'))}</span></div>`}</li>`).join('')}</ol>`);
+  $('ctxHandCount').textContent = hands.length + msgs.length ? String(hands.length + msgs.length) : '';
+  const rows = [...hands.map((h, i) => ({ ts: h.ts, html: ctxHandover(h, i, m) })), ...msgs.map((x, i) => ({ ts: x.ts, html: `
+    <li class="ctx-item"><div class="ctx-head"><time>${esc(hhmmss(x.ts))}</time><span class="badge">${esc(x.to || '?')}</span><b>${esc(t('ctx.message'))}</b></div>
+      ${ctxFold('ctx.sent', `m${i}`, x.text, x.chars)}</li>` }))].sort((a, b) => a.ts - b.ts);
+  ctxSet('ctxHand', !rows.length ? `<p class="empty" style="margin:0">${esc(t('ctx.handovers.none'))}</p>` : `<ol class="ctx-list">${rows.map((r) => r.html).join('')}</ol>`);
+}
 
 // ---------- setup ----------
 const TOKEN = document.querySelector('meta[name="iw-token"]').content;
@@ -2292,7 +2494,7 @@ function connect() {
       if (selFile) { selFile = null; $('diffPanel').hidden = true; $('main').classList.remove('with-diff'); }
       current = e.sid;
     }
-    if (ready && e.sid === current) { scheduleInsights(); if (tab === 'map') scheduleMap(); }
+    if (ready && e.sid === current) { scheduleInsights(); if (tab === 'map') scheduleMap(); if (tab === 'context') scheduleContext(); }
     render();
   });
   es.addEventListener('ready', () => {
@@ -2301,6 +2503,7 @@ function connect() {
     setConn('live');
     scheduleInsights(0, true);
     if (tab === 'map') scheduleMap(0, true);
+    if (tab === 'context') scheduleContext(0, true);
     render();
   });
   es.addEventListener('reset', () => { S.clear(); current = null; closeDiff(); render(); });
@@ -2312,7 +2515,7 @@ let connState = 'connecting';
 function refreshLangDependent() {
   const conn = $('conn');
   conn.lastElementChild.textContent = t('conn.' + (connState === 'live' ? 'live' : connState === 'off' ? 'off' : 'connecting'));
-  $('planBody').dataset.key = ''; $('mapCreate').dataset.key = ''; mapView.built = '';
+  $('planBody').dataset.key = ''; $('mapCreate').dataset.key = ''; mapView.built = ''; ctxBuilt = {};
   if (selFile) { syncTabs(); loadView(); }
   render();
 }

@@ -136,6 +136,13 @@ Skills do projeto e do usuário (pra que servem, quantas vezes foram usadas), CL
 </tr>
 <tr>
 <td colspan="2" valign="top">
+<h3>Contexto e handovers</h3>
+Quão cheia está a conversa (com o pico e um gráfico ao longo da sessão), cada compactação com o resumo que substituiu a conversa, e cada handover para um subagente: o que foi enviado, o que voltou, quão cheios estavam quem enviou e o agente, e um aviso quando o agente compactou o próprio contexto ou terminou sem relatório.
+<br><br><img src="docs/screenshots/context.png" alt="Aba Contexto: ocupação, uma compactação com o resumo e um handover para um subagente" width="760">
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
 <h3>Claro, escuro e no seu idioma</h3>
 Segue o tema do sistema (ou escolha um), funciona no celular e fala inglês ou português do Brasil (detectado sozinho, troca no topo). Sem CDN, fontes empacotadas, sem dependências.
 <br><br><img src="docs/screenshots/live-dark.png" alt="Tema escuro com um diff aberto" width="760">
@@ -156,7 +163,7 @@ Claude Code ──hook──▶ hook.mjs ──uma linha JSON por evento──�
 2. A cada evento o hook acrescenta uma linha compacta em `events.jsonl` (uns 30 ms, quase tudo o tempo de subir o Node). Nunca escreve no stdout, nunca falha, sempre sai com 0: não atrapalha o agente.
 3. O `server.mjs` (Node, sem dependências) acompanha o arquivo e manda para a página por **Server-Sent Events**. Diffs, conteúdo de arquivos, os "por quês", referências de skill, plano × execução e o mapa são calculados sob demanda.
 
-Opções: `node server.mjs --help` (`--port`, `--host`, `--allow-frame`, `--alias`). As variáveis de ambiente usam o prefixo `INKWATCH_` (`INKWATCH_PORT`, `INKWATCH_HOME`…); os nomes antigos `AGENT_WATCH_` continuam valendo. A pasta de dados é `~/.inkwatch` (uma `~/.agent-watch` de versões anteriores é reaproveitada). As mensagens do terminal saem em inglês, ou em português quando o `LANG` começa com `pt`.
+Opções: `node server.mjs --help` (`--port`, `--host`, `--allow-frame`, `--alias`, `--context-window`). As variáveis de ambiente usam o prefixo `INKWATCH_` (`INKWATCH_PORT`, `INKWATCH_HOME`…); os nomes antigos `AGENT_WATCH_` continuam valendo. A pasta de dados é `~/.inkwatch` (uma `~/.agent-watch` de versões anteriores é reaproveitada). As mensagens do terminal saem em inglês, ou em português quando o `LANG` começa com `pt`.
 
 <details>
 <summary><b>Usar com o plan mode, passo a passo</b></summary>
@@ -227,6 +234,7 @@ A aba mostra um grafo em camadas (calculado no servidor, sem biblioteca) com pan
 - **O que não é gravado:** conteúdo de arquivo e saída de comando.
 - **Filtro de segredos:** segredos óbvios em comandos e textos (tokens, `password=`, `Authorization:`, hex/base64 longos, chaves como `sk-…`, `ghp_…`, `AKIA…`) viram `[redacted]`. É um filtro de boa-fé, não uma garantia.
 - Os *por quês* são lidos pelo servidor sob demanda do transcript que o próprio Claude Code grava, só de arquivos `.jsonl` dentro da sua pasta do Claude (`~/.claude`, com links simbólicos resolvidos), e nunca vão para o log.
+- A aba **contexto** lê o mesmo transcript, e os transcripts dos subagentes da sessão ao lado dele (`<sessão>/subagents/`), sob a mesma regra. Ela mostra os resumos das compactações e os prompts e relatórios trocados com subagentes (com segredos ocultados, cortados entre 16.000 e 24.000 caracteres); eles vão para a página sob demanda e nunca são gravados no log.
 - A página lê arquivos do projeto só para mostrar, só dentro da pasta da sessão (link simbólico para fora é recusado), texto até 300 KB.
 - As escritas das abas Setup e mapa exigem um token por execução, conferem o `Origin` e só criam arquivos dentro do projeto (`.claude/skills/<nome>/SKILL.md`, com `.bak` antes de sobrescrever; `AGENTS.md`, `CLAUDE.md`, `system-map.json` só se ainda não existirem).
 - O log pode conter caminhos e comandos dos repositórios da sua empresa: ele fica fora de qualquer repo, mas **nunca o commite** nem anexe em ticket. Apague quando quiser com `rm ~/.inkwatch/events.jsonl` (a página percebe e recomeça).
@@ -238,6 +246,7 @@ A aba mostra um grafo em camadas (calculado no servidor, sem biblioteca) com pan
 - **Rótulos de "aberta por"** vêm do `CLAUDE_CODE_ENTRYPOINT`: `cli` (terminal), `sdk-cli` (`claude -p`), `sdk-ts`/`sdk-py` (Agent SDK), `claude-vscode`, `claude-desktop`, `claude-code-github-action`, `mcp`. Valores desconhecidos aparecem crus.
 - Referências de skill, plano × execução e drift são **heurísticas** (comparação de texto) e estão marcadas assim na interface.
 - Ações de subagente não têm *por quê* (o texto delas fica em outro transcript).
+- **O tamanho do contexto** é o que o modelo recebeu em cada requisição (tokens de entrada mais os de cache), como está no transcript. O transcript não informa a janela do modelo, então a porcentagem supõe 200k tokens, ou 1M quando a sessão passa de 200k; defina com `--context-window <tokens>`. A página avisa quando a janela é uma suposição.
 - Os hooks valem só para sessões **novas**.
 
 ## Desinstalar

@@ -179,7 +179,36 @@ export function playStep(ws, step) {
 }
 function writeTranscript(main) {
   fs.mkdirSync(path.dirname(main.tp), { recursive: true });
-  fs.writeFileSync(main.tp, main.transcript.map((x) => JSON.stringify({ isSidechain: false, ...x })).join('\n') + '\n');
+  fs.writeFileSync(main.tp, [...main.transcript, ...contextLines(main.tp)].map((x) => JSON.stringify({ isSidechain: false, ...x })).join('\n') + '\n');
+}
+
+// What the "context" tab reads: the size of each request, one compaction with its summary, and one
+// handover to a subagent (the call, its result, and the subagent's own transcript next to the main one).
+export const CTX = { agent: 'a1b2c3d4e5f6a7b8c', tid: 'toolu_ctx_agent', prompt: 'Review web/src/cart.ts against the plan.\nReport PASS or FAIL per acceptance criterion. token=SECRET-HANDOVER-TOKEN-1234567890', report: 'VERDICT: PASS\n1. PASS - freeShippingGap covers the empty cart.', summary: 'Summary: the user asked for a free-shipping banner; cart.ts and the banner are done, tests pass.' };
+function contextLines(tp) {
+  const t0 = Date.now() - 30 * 60e3;
+  const at = (min) => new Date(t0 + min * 60e3).toISOString();
+  const usage = (n) => ({ input_tokens: 10, cache_read_input_tokens: n - 1010, cache_creation_input_tokens: 1000, output_tokens: 200 });
+  const say = (min, id, tokens, content) => ({ type: 'assistant', timestamp: at(min), message: { id, role: 'assistant', model: 'claude-sonnet-4-5', usage: usage(tokens), content } });
+  const dir = path.join(tp.replace(/\.jsonl$/, ''), 'subagents');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `agent-${CTX.agent}.meta.json`), JSON.stringify({ agentType: 'squad-qa', description: 'Test the banner', toolUseId: CTX.tid, model: 'claude-haiku-4-5', finished: true }));
+  fs.writeFileSync(path.join(dir, `agent-${CTX.agent}.jsonl`), [
+    { type: 'user', isSidechain: true, agentId: CTX.agent, timestamp: at(21), message: { role: 'user', content: CTX.prompt } },
+    { type: 'assistant', isSidechain: true, timestamp: at(22), message: { id: 's1', role: 'assistant', model: 'claude-haiku-4-5', usage: usage(30000), content: [{ type: 'tool_use', id: 's-read', name: 'Read', input: {} }] } },
+    { type: 'system', subtype: 'compact_boundary', isSidechain: true, timestamp: at(23), compactMetadata: { trigger: 'auto', preTokens: 190000, postTokens: 12000 } },
+    { type: 'assistant', isSidechain: true, timestamp: at(24), message: { id: 's2', role: 'assistant', model: 'claude-haiku-4-5', usage: usage(180000), content: [{ type: 'tool_use', id: 's-back', name: 'SubagentHandback', input: { message: CTX.report } }] } },
+  ].map((x) => JSON.stringify(x)).join('\n') + '\n');
+  return [
+    say(1, 'c1', 40000, [{ type: 'text', text: 'Reading the cart.' }]),
+    say(8, 'c2', 150000, [{ type: 'text', text: 'Editing.' }]),
+    { type: 'system', subtype: 'compact_boundary', timestamp: at(12), compactMetadata: { trigger: 'auto', preTokens: 168000, postTokens: 21000 } },
+    { type: 'user', isCompactSummary: true, timestamp: at(12), message: { role: 'user', content: CTX.summary } },
+    say(14, 'c3', 26000, [{ type: 'text', text: 'Back from the summary.' }]),
+    say(20, 'c4', 64000, [{ type: 'tool_use', id: CTX.tid, name: 'Agent', input: { subagent_type: 'squad-qa', description: 'Test the banner', prompt: CTX.prompt } }]),
+    { type: 'user', timestamp: at(25), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: CTX.tid, content: [{ type: 'text', text: CTX.report }] }] }, toolUseResult: { status: 'completed', agentId: CTX.agent, totalTokens: 181000, totalDurationMs: 180000, totalToolUseCount: 2 } },
+    say(26, 'c5', 71000, [{ type: 'text', text: 'QA passed.' }]),
+  ];
 }
 
 // ---------- server ----------

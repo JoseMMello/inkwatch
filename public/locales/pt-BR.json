@@ -4,6 +4,7 @@
   "app.tagline": "o que o seu agente de código está fazendo, em tempo real e só nesta máquina",
   "tabs.aria": "Visão",
   "tab.live": "ao vivo",
+  "tab.context": "contexto",
   "tab.map": "mapa",
   "tab.setup": "setup",
   "session.label": "Sessão",
@@ -298,6 +299,76 @@
   "ed.created": "Criado ✓",
   "ed.mapCreated": "Criado ✓ O mapa aparece na aba.",
   "ed.mapHint": "Complete descrições e ligações antes de salvar (ou depois, no seu editor).",
+  "ctx.title": "Contexto",
+  "ctx.explain": "Quão cheia está a conversa, quando ela foi compactada e o que o resumo manteve, e o que foi passado para cada subagente e o que voltou. Lido do transcript da sessão, nesta máquina.",
+  "ctx.loading": "lendo o transcript…",
+  "ctx.noTranscript": "Nenhum transcript encontrado para esta sessão, então não há o que medir. Ele aparece depois da primeira resposta de uma sessão iniciada com o hook instalado.",
+  "ctx.level.room": "bastante espaço",
+  "ctx.level.filling": "enchendo",
+  "ctx.level.full": "quase cheio",
+  "ctx.sum.compactions": {
+    "one": "{n} compactação",
+    "other": "{n} compactações"
+  },
+  "ctx.sum.handovers": {
+    "one": "{n} handover",
+    "other": "{n} handovers"
+  },
+  "ctx.main.title": "Conversa principal",
+  "ctx.main.empty": "Ainda não há resposta do modelo nesta sessão.",
+  "ctx.main.of": "{tokens} de {window} tokens na última requisição",
+  "ctx.main.guessed": "O transcript não informa a janela do modelo; {window} é uma suposição. Suba o servidor com --context-window <tokens> para definir.",
+  "ctx.main.peak": "pico <b>{tokens}</b> ({pct})",
+  "ctx.chart.aria": "Tamanho do contexto ao longo da sessão",
+  "ctx.chart.cut": "compactação",
+  "ctx.chart.tip": "{time} · {tokens} tokens",
+  "ctx.compactions.title": "Compactações",
+  "ctx.compactions.none": "Esta conversa nunca foi compactada: nada foi resumido.",
+  "ctx.compactions.drop": "{pre} → {post} tokens",
+  "ctx.compactions.kept": "o resumo tem <b>{pct}</b> do que havia",
+  "ctx.compactions.summary": {
+    "one": "O que o resumo manteve ({n} caractere)",
+    "other": "O que o resumo manteve ({n} caracteres)"
+  },
+  "ctx.trigger.auto": "automática",
+  "ctx.trigger.manual": "manual (/compact)",
+  "ctx.trigger.unknown": "compactada",
+  "ctx.handovers.title": "Handovers",
+  "ctx.handovers.none": "Nenhum subagente foi chamado nesta sessão.",
+  "ctx.noDesc": "(sem descrição)",
+  "ctx.message": "mensagem para um agente em execução",
+  "ctx.state.done": "terminou",
+  "ctx.state.running": "em execução",
+  "ctx.state.unknown": "sem resultado visto",
+  "ctx.sent": {
+    "one": "O que foi enviado ({n} caractere)",
+    "other": "O que foi enviado ({n} caracteres)"
+  },
+  "ctx.back": {
+    "one": "O que voltou ({n} caractere)",
+    "other": "O que voltou ({n} caracteres)"
+  },
+  "ctx.followup": {
+    "one": "Enviado depois ({n} caractere)",
+    "other": "Enviado depois ({n} caracteres)"
+  },
+  "ctx.cut": "Mostrando os primeiros {shown} de {n} caracteres.",
+  "ctx.fact.sender": "quem enviou estava em <b>{tokens}</b> ({pct}) ao passar a tarefa",
+  "ctx.fact.subPeak": "o agente chegou a <b>{tokens}</b> ({pct})",
+  "ctx.fact.turns": {
+    "one": "<b>{n}</b> chamada ao modelo",
+    "other": "<b>{n}</b> chamadas ao modelo"
+  },
+  "ctx.fact.took": "levou <b>{time}</b>",
+  "ctx.flag.senderFull": "quem enviou estava em {pct} da janela ao escrever isto",
+  "ctx.flag.subCompacted": {
+    "one": "o agente compactou o próprio contexto {n} vez: pode ter perdido parte do que recebeu",
+    "other": "o agente compactou o próprio contexto {n} vezes: pode ter perdido parte do que recebeu"
+  },
+  "ctx.flag.subFull": "o agente chegou a {pct} da janela",
+  "ctx.flag.noReport": "terminou sem relatório",
+  "ctx.flag.noPrompt": "o prompt não foi encontrado no transcript",
+  "ctx.flag.noSummary": "resumo não encontrado no transcript",
   "map.title": "Mapa",
   "map.titleNoFile": "Mapa (sem system-map.json)",
   "map.trail": "caminho da sessão",
