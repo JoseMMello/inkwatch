@@ -19,7 +19,7 @@
   "files": ["server.mjs", "hook.mjs", "install.sh", "uninstall.sh", "brand.json", "bin/", "lib/", "public/", "scripts/start-remote.sh", "scripts/launchagent.sh", "examples/", "README.md", "README.pt-BR.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/unit.mjs test/i18n.mjs",
+    "test": "node --test test/unit.mjs test/i18n.mjs test/board.mjs",
     "test:e2e": "node test/run-browser.mjs",
     "test:all": "npm test && npm run test:e2e",
     "browsers": "playwright-core install chromium webkit",

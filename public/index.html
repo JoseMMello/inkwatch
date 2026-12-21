@@ -139,16 +139,6 @@ select.lang { min-width: 0; max-width: 190px; padding: 6px 30px 6px 10px; font-s
 .progress { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: var(--muted); }
 .bar { flex: 1; height: 11px; border: 2px solid var(--ink); border-radius: 99px; background: var(--surface); overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--p-green); border-right: 2px solid var(--ink); background-image: repeating-linear-gradient(-45deg, transparent 0 4px, rgba(255,255,255,.35) 4px 6px); transition: width .4s; }
-.todos { list-style: none; margin: 0; padding: 0; max-height: 148px; overflow: auto; }
-.todos li { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; font-size: 14px; line-height: 1.35; }
-.todos li .box { width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 5px; flex: 0 0 auto; margin-top: 1px; display: grid; place-items: center; background: var(--surface); }
-.todos li.completed { color: var(--muted); }
-.todos li.completed span { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, var(--ink) 55%, transparent); }
-.todos li.completed .box { background: var(--p-green); }
-.todos li.completed .box .ico { width: 12px; height: 12px; }
-.todos li.in_progress { font-weight: 800; }
-.todos li.in_progress .box { background: var(--p-yellow); }
-.todos li.in_progress .box::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); animation: blink 1.2s steps(2) infinite; }
 
 .last-action { display: flex; gap: 12px; align-items: flex-start; }
 .last-action .what { min-width: 0; }
@@ -297,8 +287,6 @@ select.lang { min-width: 0; max-width: 190px; padding: 6px 30px 6px 10px; font-s
 .k-skill { background: var(--p-purple); }
 .skill-now { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--ink); background: var(--p-purple); }
 .skill-now .ico { width: 15px; height: 15px; }
-.todos li .tchips { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-left: 4px; vertical-align: 1px; }
-.todos li .tchips .badge { font-size: 10.5px; font-weight: 700; text-decoration: none; display: inline-block; }
 
 /* ---------- why, skill references, warnings ---------- */
 .row .why { color: var(--muted); font-style: italic; font-size: 13.5px; margin-top: 3px; overflow-wrap: anywhere; }
@@ -540,12 +528,55 @@ dialog.editor::backdrop { background: color-mix(in srgb, #1c1e24 45%, transparen
 .ctx-item details > summary { cursor: pointer; font-weight: 800; font-size: 13px; color: var(--muted); }
 .ctx-item pre { margin: 6px 0 0; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24em; overflow: auto; }
 @media (max-width: 900px) { .ctx-grid { grid-template-columns: 1fr; } }
+
+/* ---------- live: session list, permission requests, task columns, agents ---------- */
+.live-grid { display: grid; grid-template-columns: minmax(230px, 280px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.live-grid[hidden] { display: none; }
+.live-main { min-width: 0; }
+.live-side { position: sticky; top: 14px; }
+.live-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-bottom: 22px; }
+.bd-asks { margin-bottom: 22px; }
+.bd-sess { list-style: none; margin: 0; padding: 8px; display: grid; gap: 6px; max-height: calc(100vh - 150px); overflow: auto; }
+.bd-sess button { width: 100%; text-align: left; border: 2px solid transparent; background: none; border-radius: var(--radius-sm); padding: 8px 10px; display: grid; gap: 3px; color: inherit; font: inherit; cursor: pointer; }
+.bd-sess button:hover { background: var(--surface-2); }
+.bd-sess button[aria-current="true"] { border-color: var(--ink); background: var(--p-yellow); }
+.bd-sess li.ask button { border: 2px dashed var(--ink); background: var(--p-orange); }
+.bd-sess .nm { font-weight: 800; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }
+.bd-sess .nm .pill { font-size: 11px; padding: 0 7px; }
+.bd-sess .ttl { font-size: 13px; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.bd-sess .meta { font-size: 12px; color: var(--muted); font-weight: 700; display: flex; gap: 2px 10px; flex-wrap: wrap; }
+.bd-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.bd-col { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px; min-width: 0; }
+.bd-col h3 { margin: 0 0 8px; font: 400 21px/1 var(--hand); display: flex; justify-content: space-between; gap: 8px; }
+.bd-col h3 span { font: 800 13px/1.6 var(--sans); color: var(--muted); }
+.bd-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 320px; overflow: auto; }
+.bd-col .none { margin: 0; font-size: 13px; }
+.bd-card { border: 2px solid var(--ink); border-radius: var(--radius-sm); background: var(--surface); padding: 8px 10px; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.bd-card small { display: block; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.bd-card .tchips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.bd-card .tchips .badge { font-size: 10.5px; font-weight: 700; white-space: normal; }
+.bd-col.in_progress .bd-card { background: var(--p-yellow); font-weight: 700; }
+.bd-col.completed .bd-card { color: var(--muted); }
+#bdAgents .ctx-list { max-height: 420px; overflow: auto; }
+.bd-last { margin: 8px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.bd-last code { font: 12px var(--mono); background: var(--surface-2); padding: 1px 5px; border-radius: 6px; }
+.bd-ask .acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+.bd-ask .acts .ctx-note { flex: 1 1 200px; }
+.bd-hint { margin: 0; padding: 0 14px 12px; }
+/* wide screen, live tab: the side list replaces the session picker in the header */
+@media (min-width: 1181px) { .app.live-tab #sessionField { display: none; } }
+/* a file or diff is open: it needs the room, so the side list steps aside and the picker comes back */
+.live-grid:has(.main.with-diff) { grid-template-columns: 1fr; }
+.live-grid:has(.main.with-diff) .live-side { display: none; }
+.app.live-tab:has(.main.with-diff) #sessionField { display: flex; }
+@media (max-width: 1180px) { .live-grid { grid-template-columns: 1fr; } .live-side { display: none; } .live-row { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .bd-cols { grid-template-columns: 1fr; } }
 </style>
 <meta name="iw-token" content="__INKWATCH_TOKEN__">
 <meta name="iw-name" content="__AW_NAME__">
 </head>
 <body>
-<div class="app">
+<div class="app live-tab">
   <header class="top">
     <div class="brand">
       <h1 id="brand">__AW_NAME__</h1>
@@ -558,7 +589,7 @@ dialog.editor::backdrop { background: color-mix(in srgb, #1c1e24 45%, transparen
       <button role="tab" id="tabSetup" aria-selected="false" data-i18n="tab.setup">setup</button>
     </div>
     <div class="controls">
-      <div class="field">
+      <div class="field" id="sessionField">
         <label for="session" data-i18n="session.label">Session</label>
         <select id="session" aria-label="Session" data-i18n-aria="session.label"></select>
       </div>
@@ -569,7 +600,17 @@ dialog.editor::backdrop { background: color-mix(in srgb, #1c1e24 45%, transparen
     </div>
   </header>
 
-  <div id="liveView">
+  <div id="liveView" class="live-grid">
+  <aside class="card live-side" id="liveSide">
+    <div class="card-head"><h2 data-i18n="board.sessions">Sessions</h2><span class="count" id="bdSessCount"></span></div>
+    <ul class="bd-sess" id="bdSess" aria-label="Sessions" data-i18n-aria="board.sessions"></ul>
+    <p class="ctx-note bd-hint" id="bdHint" hidden></p>
+  </aside>
+  <div class="live-main">
+  <section class="card bd-asks" id="bdAsksCard" hidden>
+    <div class="card-head"><h2 data-i18n="board.asks">Waiting for your answer</h2><span class="count" id="bdAsksCount"></span></div>
+    <div class="pad" id="bdAsks"></div>
+  </section>
   <div class="card where" id="where" hidden>
     <div>
       <p class="eyebrow" data-i18n="where.eyebrow">Where this session is</p>
@@ -607,6 +648,17 @@ dialog.editor::backdrop { background: color-mix(in srgb, #1c1e24 45%, transparen
     <div class="plan-cmp" id="planCmp"></div>
   </section>
 
+  <div class="live-row">
+    <section class="card" id="bdTasksCard">
+      <div class="card-head"><h2 data-i18n="board.tasks">Tasks</h2><span class="count" id="bdTaskCount"></span></div>
+      <div class="pad" id="bdTasks"></div>
+    </section>
+    <section class="card" id="bdAgentsCard">
+      <div class="card-head"><h2 data-i18n="board.agents">Agents</h2><span class="count" id="bdAgentCount"></span></div>
+      <div class="pad" id="bdAgents"></div>
+    </section>
+  </div>
+
   <div class="main" id="main">
     <aside class="card panel" id="filesPanel">
       <div class="card-head"><h2 data-i18n="files.title">Files</h2><span class="count" id="filesCount"></span></div>
@@ -637,6 +689,7 @@ dialog.editor::backdrop { background: color-mix(in srgb, #1c1e24 45%, transparen
       <div class="diff-why" id="diffWhy" hidden></div>
       <div class="body" id="diffBody"></div>
     </section>
+  </div>
   </div>
   </div>
 
@@ -873,6 +926,7 @@ $('diffClose').innerHTML = ico('close');
 
 // ---------- state ----------
 const S = new Map();             // sid -> session
+let asksState = { on: false, can: false, list: [] }; // permission requests waiting on the board (SSE "asks")
 let current = null;              // sid on display
 let follow = true;
 let ready = false;
@@ -898,7 +952,7 @@ function session(sid) {
   if (!s) {
     s = { sid, root: null, start: null, last: null, rows: [], byTid: new Map(), files: new Map(), todos: null, tasks: new Map(), taskSeq: 0,
           todoSrc: null, skillsUsed: [], slashUsed: [], turnSkill: null, taskSkills: new Map(), prompt: null, mode: null, model: null, lastEv: null, lastAction: null, ended: false,
-          cwd: null, host: null, branch: null, entry: null, source: null, plans: [] };
+          cwd: null, host: null, branch: null, entry: null, source: null, plans: [], title: null };
     S.set(sid, s);
   }
   return s;
@@ -995,6 +1049,7 @@ function apply(e) {
   }
   if (e.ev === 'UserPromptSubmit') {
     s.prompt = e.prompt;
+    if (!s.title && e.prompt) s.title = e.prompt;
     s.turnSkill = null;
     const sl = /^\/([A-Za-z0-9][\w:.-]*)/.exec(e.prompt || '');
     if (sl) { s.slashUsed.push(sl[1]); s.turnSkill = sl[1]; }
@@ -1113,6 +1168,7 @@ function statusOf(s) {
   if (!e) return { cls: '', text: t('status.none') };
   if (s.ended) return { cls: 'done', text: t('status.ended') };
   if (e.ev === 'Stop') return { cls: 'done', text: t('status.yourTurn') };
+  if (e.ev === 'PermissionRequest' || asksState.list.some((a) => a.sid === s.sid)) return { cls: 'waiting', text: t('status.permission') };
   if (e.ev === 'Notification' && (e.ntype === 'permission_prompt' || /permiss/i.test(e.msg || ''))) return { cls: 'waiting', text: t('status.permission') };
   if (e.ev === 'Notification') return { cls: 'waiting', text: t('status.waiting') };
   if (Date.now() - s.last < 120000) return { cls: 'working', text: t('status.working') };
@@ -1218,8 +1274,7 @@ function renderNow(s) {
     const pct = Math.round((done / list.length) * 100);
     $('task').innerHTML =
       `<p class="current-task">${cur ? `<mark>${esc(cur.active || cur.subject || t('task.untitled'))}</mark>` : done === list.length ? esc(t('now.allDone')) : `<span class="empty">${esc(t('now.noneInProgress'))}</span>`}</p>
-       <div class="progress"><div class="bar"><i style="width:${pct}%"></i></div><span>${done}/${list.length}</span></div>
-       <ul class="todos">${list.map((x) => `<li class="${esc(x.status)}"><span class="box">${x.status === 'completed' ? ico('check') : ''}</span><span>${esc(x.subject || t('task.untitled'))}${taskChips(s, x)}</span></li>`).join('')}</ul>`;
+       <div class="progress"><div class="bar"><i style="width:${pct}%"></i></div><span>${done}/${list.length}</span></div>`;
   }
 
   // last action
@@ -1383,6 +1438,7 @@ function renderAll() {
   if (tab === 'setup') { renderSetup(); return; }
   if (tab === 'map') { renderMap(); return; }
   if (tab === 'context') { renderContext(); return; }
+  renderBoard();
   renderWhere(s);
   renderNow(s);
   renderPlan(s);
@@ -1600,7 +1656,8 @@ function diffHtml(text, kind, notes = []) {
 }
 
 // ---------- interaction ----------
-$('session').onchange = (ev) => { current = ev.target.value; follow = false; $('follow').setAttribute('aria-pressed', 'false'); limit = 400; if (selFile) closeDiff(); scheduleInsights(0, true); if (tab === 'map') scheduleMap(0, true); if (tab === 'context') scheduleContext(0, true); render(); };
+function pickSession(sid) { current = sid; follow = false; $('follow').setAttribute('aria-pressed', 'false'); limit = 400; if (selFile) closeDiff(); scheduleInsights(0, true); if (tab === 'map') scheduleMap(0, true); if (tab === 'context') scheduleContext(0, true); if (tab === 'live') scheduleAgents(0, true); render(); }
+$('session').onchange = (ev) => pickSession(ev.target.value);
 $('follow').onclick = () => {
   follow = !follow; $('follow').setAttribute('aria-pressed', String(follow));
   if (follow) { const a = activeSession(); if (a && a !== current) { current = a; if (selFile) closeDiff(); } }
@@ -1745,6 +1802,7 @@ function setTab(t) {
   $('tabLive').setAttribute('aria-selected', String(t === 'live'));
   $('tabMap').setAttribute('aria-selected', String(t === 'map'));
   $('tabContext').setAttribute('aria-selected', String(t === 'context'));
+  document.querySelector('.app').classList.toggle('live-tab', t === 'live');
   $('tabSetup').setAttribute('aria-selected', String(t === 'setup'));
   $('liveView').hidden = t !== 'live';
   $('mapView').hidden = t !== 'map';
@@ -1756,6 +1814,7 @@ function setTab(t) {
   if (t === 'setup') loadSetup(true);
   if (t === 'map') scheduleMap(0, true);
   if (t === 'context') scheduleContext(0, true);
+  if (t === 'live') scheduleAgents(0, true);
   render();
 }
 $('tabLive').onclick = () => setTab('live');
@@ -1898,6 +1957,113 @@ function renderContext() {
       ${ctxFold('ctx.sent', `m${i}`, x.text, x.chars)}</li>` }))].sort((a, b) => a.ts - b.ts);
   ctxSet('ctxHand', !rows.length ? `<p class="empty" style="margin:0">${esc(t('ctx.handovers.none'))}</p>` : `<ol class="ctx-list">${rows.map((r) => r.html).join('')}</ol>`);
 }
+
+// ---------- live tab: session list, permission requests, task columns and live agents ----------
+let agData = null, agText = '', agFor = null;
+let agTimer = 0, agBusy = false, agAgain = false;
+function scheduleAgents(delay = 1500, now = false) {
+  if (now) { clearTimeout(agTimer); agTimer = 0; }
+  if (!agTimer) agTimer = setTimeout(() => { agTimer = 0; loadAgentsList(); }, delay);
+}
+async function loadAgentsList() {
+  const sid = current;
+  if (!sid || !ready) return;
+  if (agBusy) { agAgain = true; return; }
+  agBusy = true;
+  try {
+    const r = await awFetch(`/api/agents?session=${encodeURIComponent(sid)}`);
+    const text = await r.text();
+    if (sid === current && (text !== agText || agFor !== sid)) {
+      agFor = sid; agText = text;
+      try { agData = r.ok ? JSON.parse(text) : { status: 'error', error: srvMsg(JSON.parse(text)) }; } catch { agData = { status: 'error', error: t('err.status', { status: r.status }) }; }
+      render();
+    }
+  } catch {}
+  agBusy = false;
+  if (agAgain) { agAgain = false; scheduleAgents(300); }
+}
+// agents write to their transcripts, not to the event log: ask again every few seconds while the live tab is open
+setInterval(() => { if (tab === 'live' && current && !document.hidden) scheduleAgents(0); }, 4000);
+
+const BOARD_COLS = ['pending', 'in_progress', 'completed'];
+const sessName = (s) => base(s.root || s.cwd || '?');
+function boardSessions() {
+  const list = [...S.values()].sort((a, b) => b.last - a.last);
+  $('bdSessCount').textContent = list.length ? String(list.length) : '';
+  ctxSet('bdSess', list.map((s) => {
+    const st = statusOf(s), tasks = todoList(s);
+    const done = tasks.filter((x) => x.status === 'completed').length;
+    const pill = st.cls === 'waiting' ? 'no' : st.cls === 'working' ? 'info' : st.cls === 'done' ? 'ok' : '';
+    return `<li class="${st.cls === 'waiting' ? 'ask' : ''}"><button type="button" data-sid="${esc(s.sid)}" aria-current="${s.sid === current}" title="${esc(s.root || '')}">
+      <span class="nm">${esc(sessName(s))}<span class="pill ${pill}">${esc(st.text)}</span></span>
+      <span class="ttl">${s.title ? esc(s.title) : `<span class="empty">${esc(t('now.noPrompt'))}</span>`}</span>
+      <span class="meta">${tasks.length ? `<span>${esc(t('board.sess.tasks', { done, total: tasks.length }))}</span>` : ''}${s.branch ? `<span class="mono">${esc(s.branch)}</span>` : ''}<span>${esc(ago(s.last))}</span></span></button></li>`;
+  }).join('') || `<li><p class="empty" style="margin:8px">${esc(t('sessions.none'))}</p></li>`);
+}
+function askHtml(a) {
+  const s = S.get(a.sid);
+  const what = a.cmd || a.file || a.url || a.query || a.pattern || a.target || '';
+  const acts = asksState.can
+    ? `<button type="button" class="btn-txt primary" data-ask="${esc(a.id)}" data-answer="allow">${esc(t('board.ask.allow'))}</button><button type="button" class="btn-txt" data-ask="${esc(a.id)}" data-answer="deny">${esc(t('board.ask.deny'))}</button><span class="ctx-note" data-askmsg="${esc(a.id)}"></span>`
+    : `<span class="ctx-note">${esc(t('board.ask.readonly'))}</span>`;
+  return `<li class="ctx-item bd-ask"><div class="ctx-head"><time>${esc(hhmmss(a.ts))}</time><span class="badge">${esc(a.tool)}</span><b>${esc(s ? sessName(s) : a.sid.slice(0, 8))}</b>
+      ${a.agent && a.agent.type ? `<span class="pill">${esc(t('board.ask.byAgent', { type: a.agent.type }))}</span>` : ''}</div>
+    ${a.desc ? `<p class="bd-last">${esc(a.desc)}</p>` : ''}${what ? `<pre>${esc(what)}</pre>` : ''}
+    <div class="acts">${acts}</div></li>`;
+}
+function agentHtml(a) {
+  const now = Date.now();
+  const facts = [];
+  if (a.start) facts.push(th('board.agent.started', { time: hhmm(a.start) }));
+  if (a.start && a.last >= a.start) facts.push(th('ctx.fact.took', { time: dur((a.state === 'running' ? now : a.last) - a.start) }));
+  if (a.tools) facts.push(th('board.agent.tools', { n: a.tools }));
+  if (a.model) facts.push(esc(a.model));
+  const l = a.lastTool;
+  return `<li class="ctx-item"><div class="ctx-head"><span class="badge">${esc(a.type)}</span><b>${esc(a.desc || t('ctx.noDesc'))}</b>
+      <span class="pill ${a.state === 'done' ? 'ok' : a.state === 'running' ? 'info' : ''}">${esc(t('board.agent.state.' + a.state))}</span></div>
+    ${facts.length ? `<ul class="ctx-facts">${facts.map((f) => `<li>${f}</li>`).join('')}</ul>` : ''}
+    ${l ? `<p class="bd-last">${esc(t(a.state === 'done' ? 'board.agent.lastDone' : 'board.agent.last'))} <code>${esc(l.tool)}</code> ${esc(l.what || '')}${l.ts ? ` <span class="ctx-note" style="display:inline">· ${esc(ago(l.ts))}</span>` : ''}</p>` : ''}</li>`;
+}
+function renderBoard() {
+  const s = S.get(current) || null;
+  boardSessions();
+  // permission requests: every session's, the one on display first
+  const asks = [...asksState.list].sort((a, b) => (a.sid === current ? 0 : 1) - (b.sid === current ? 0 : 1) || a.ts - b.ts);
+  $('bdAsksCard').hidden = !asks.length;
+  $('bdAsksCount').textContent = asks.length ? String(asks.length) : '';
+  ctxSet('bdAsks', asks.length ? `<ol class="ctx-list">${asks.map(askHtml).join('')}</ol>` : '');
+  const hint = $('bdHint');
+  hint.hidden = asksState.on && asksState.can;
+  hint.textContent = !asksState.on ? t('board.hint.off') : t('board.hint.remote');
+  // task columns
+  const list = s ? todoList(s) : [];
+  const done = list.filter((x) => x.status === 'completed').length;
+  $('bdTaskCount').textContent = list.length ? `${done}/${list.length}` : '';
+  ctxSet('bdTasks', !s ? `<p class="empty" style="margin:0">${esc(t('sessions.none'))}</p>` : !list.length ? `<p class="empty" style="margin:0">${esc(t('board.tasks.empty'))}</p>` : `<div class="bd-cols">${BOARD_COLS.map((st) => {
+    const items = list.filter((x) => (BOARD_COLS.includes(x.status) ? x.status : 'pending') === st);
+    return `<section class="bd-col ${st}" data-col="${st}"><h3>${esc(t('board.col.' + st))}<span>${items.length}</span></h3>${items.length
+      ? `<ul>${items.map((x) => `<li class="bd-card">${esc(x.subject || t('task.untitled'))}${st === 'in_progress' && x.active && x.active !== x.subject ? `<small>${esc(x.active)}</small>` : ''}${taskChips(s, x)}</li>`).join('')}</ul>`
+      : `<p class="empty none">${esc(t('board.col.none'))}</p>`}</section>`;
+  }).join('')}</div>`);
+  // agents
+  const d = agFor === current ? agData : null;
+  const agents = (d && d.agents) || [];
+  const running = agents.filter((a) => a.state === 'running').length;
+  $('bdAgentCount').textContent = agents.length ? t('board.agents.count', { running, total: agents.length }) : '';
+  const msg = !s ? t('sessions.none') : !d ? t('ctx.loading') : d.status === 'no-transcript' ? t('board.agents.noTranscript') : d.status !== 'ok' ? (d.error || t('err.generic')) : !agents.length ? t('board.agents.empty') : '';
+  ctxSet('bdAgents', msg ? `<p class="empty" style="margin:0">${esc(msg)}</p>` : `<ol class="ctx-list">${[...agents].sort((a, b) => (a.state === 'running' ? 0 : 1) - (b.state === 'running' ? 0 : 1) || b.start - a.start).map(agentHtml).join('')}</ol>`);
+}
+$('bdSess').onclick = (ev) => { const b = ev.target.closest('button[data-sid]'); if (b && b.dataset.sid !== current) pickSession(b.dataset.sid); };
+$('bdAsks').onclick = async (ev) => {
+  const b = ev.target.closest('button[data-ask]'); if (!b) return;
+  const id = b.dataset.ask;
+  for (const x of $('bdAsks').querySelectorAll('button[data-ask]')) if (x.dataset.ask === id) x.disabled = true;
+  try { await post('/api/ask/answer', { id, behavior: b.dataset.answer }); }
+  catch (e) {
+    const m = [...$('bdAsks').querySelectorAll('[data-askmsg]')].find((x) => x.dataset.askmsg === id);
+    if (m) m.textContent = e.message;
+  }
+};
 
 // ---------- setup ----------
 const TOKEN = document.querySelector('meta[name="iw-token"]').content;
@@ -2494,7 +2660,11 @@ function connect() {
       if (selFile) { selFile = null; $('diffPanel').hidden = true; $('main').classList.remove('with-diff'); }
       current = e.sid;
     }
-    if (ready && e.sid === current) { scheduleInsights(); if (tab === 'map') scheduleMap(); if (tab === 'context') scheduleContext(); }
+    if (ready && e.sid === current) { scheduleInsights(); if (tab === 'map') scheduleMap(); if (tab === 'context') scheduleContext(); if (tab === 'live') scheduleAgents(); }
+    render();
+  });
+  es.addEventListener('asks', (m) => {
+    try { const d = JSON.parse(m.data); asksState = { on: !!d.on, can: !!d.can, list: Array.isArray(d.list) ? d.list : [] }; } catch { return; }
     render();
   });
   es.addEventListener('ready', () => {
@@ -2504,6 +2674,7 @@ function connect() {
     scheduleInsights(0, true);
     if (tab === 'map') scheduleMap(0, true);
     if (tab === 'context') scheduleContext(0, true);
+    if (tab === 'live') scheduleAgents(0, true);
     render();
   });
   es.addEventListener('reset', () => { S.clear(); current = null; closeDiff(); render(); });
